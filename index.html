@@ -2,9 +2,15 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#172038" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DER DIE DAS" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23172038'/%3E%3Ccircle cx='16' cy='32' r='8' fill='%233B82F6'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23EF4444'/%3E%3Ccircle cx='48' cy='32' r='8' fill='%2310B981'/%3E%3C/svg%3E" />
   <title>DER DIE DAS — Cartoon Sketch Trainer</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -26,6 +32,24 @@
       color: #F8FAFC;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
+      min-height: 100vh;
+      min-height: 100dvh;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Phones: no double-tap zoom delay on controls, notch / home-bar safe areas */
+    button, select, label, [data-action] { touch-action: manipulation; }
+    #appChrome { padding-top: env(safe-area-inset-top); }
+    #cardsPlay { padding-top: env(safe-area-inset-top); }
+    main { padding-bottom: calc(env(safe-area-inset-bottom) + 12px) !important; }
+    #toast { bottom: calc(env(safe-area-inset-bottom) + 20px); max-width: calc(100vw - 32px); text-align: center; }
+    #addModal { padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
+    #addModal > div { max-height: calc(100dvh - 24px); overflow-y: auto; }
+    .sticky-play { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 10px); z-index: 5; }
+    .word-fit { overflow-wrap: anywhere; }
+    @media (max-height: 620px) {
+      #swipeCard { min-height: 240px !important; }
+      #blitzBox { min-height: 190px !important; }
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -108,10 +132,10 @@
     <!-- NAVIGATION TABS (4 MODES: CARDS, BLITZ, QUEST, DICTIONARY - NO TRANSLATION QUIZ) -->
     <nav class="max-w-2xl w-full mx-auto px-3.5 sm:px-5 pb-3">
       <div class="grid grid-cols-4 gap-1.5 bg-[#1F2B4B] p-1.5 rounded-2xl border-2 border-[#2F406E]">
-        <button data-action="set-mode" data-mode="cards" id="tab-cards" class="mode-tab py-2 px-1 rounded-xl text-xs font-black bg-[#FCF7EC] text-[#18223A] shadow cursor-pointer transition">🎴 <span data-i18n="tabCards">Карточки</span></button>
-        <button data-action="set-mode" data-mode="blitz" id="tab-blitz" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition">⚡ <span data-i18n="tabBlitz">Блиц</span></button>
-        <button data-action="set-mode" data-mode="quest" id="tab-quest" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition">🧺 <span data-i18n="tabQuest">Квест</span></button>
-        <button data-action="set-mode" data-mode="dict" id="tab-dict" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition">📖 <span data-i18n="tabDict">Словарь</span></button>
+        <button data-action="set-mode" data-mode="cards" id="tab-cards" class="mode-tab py-2 px-1 rounded-xl text-xs font-black bg-[#FCF7EC] text-[#18223A] shadow cursor-pointer transition"><span class="block text-base leading-none">🎴</span><span class="block mt-1 truncate" data-i18n="tabCards">Карточки</span></button>
+        <button data-action="set-mode" data-mode="blitz" id="tab-blitz" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition"><span class="block text-base leading-none">⚡</span><span class="block mt-1 truncate" data-i18n="tabBlitz">Блиц</span></button>
+        <button data-action="set-mode" data-mode="quest" id="tab-quest" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition"><span class="block text-base leading-none">🧺</span><span class="block mt-1 truncate" data-i18n="tabQuest">Квест</span></button>
+        <button data-action="set-mode" data-mode="dict" id="tab-dict" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition"><span class="block text-base leading-none">📖</span><span class="block mt-1 truncate" data-i18n="tabDict">Словарь</span></button>
       </div>
     </nav>
   </div>
@@ -129,7 +153,7 @@
         <!-- 7-Language Switcher -->
         <div class="space-y-1.5">
           <div class="text-[11px] font-extrabold text-amber-300/90 uppercase tracking-wider" data-i18n="langLabel">Язык перевода</div>
-          <div id="langSelector" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" dir="ltr">
+          <div id="langSelector" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5" dir="ltr">
             <button data-action="set-lang" data-lang="ru" class="lang-btn py-2 px-1 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 cursor-pointer transition">
               <span class="text-base leading-none">🇷🇺</span>
               <span class="text-[10px]">RU</span>
@@ -158,6 +182,10 @@
               <span class="text-base leading-none">🇵🇸</span>
               <span class="text-[10px]">PS</span>
             </button>
+            <button data-action="set-lang" data-lang="es" class="lang-btn py-2 px-1 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 cursor-pointer transition">
+              <span class="text-base leading-none">🇪🇸</span>
+              <span class="text-[10px]">ES</span>
+            </button>
           </div>
         </div>
 
@@ -174,7 +202,7 @@
         <div class="space-y-1.5">
           <label for="wordCountInput" class="block text-xs font-extrabold text-amber-300/90 uppercase tracking-wider" data-i18n="countLabel">Количество слов</label>
           <div class="flex items-center gap-2" dir="ltr">
-            <input type="number" id="wordCountInput" min="1" max="250" value="20" class="w-20 bg-[#172038] border-2 border-[#35487A] focus:border-amber-400 rounded-2xl px-2.5 py-2 text-center font-black text-base text-[#FCF7EC] focus:outline-none" />
+            <input type="number" id="wordCountInput" inputmode="numeric" min="1" max="250" value="20" class="w-20 bg-[#172038] border-2 border-[#35487A] focus:border-amber-400 rounded-2xl px-2.5 py-2 text-center font-black text-base text-[#FCF7EC] focus:outline-none" />
             <div class="flex-1 grid grid-cols-4 gap-1.5">
               <button data-action="set-word-count" data-val="10" class="wpreset-btn py-2 rounded-xl bg-[#172038] hover:bg-[#28365D] border-2 border-[#324475] text-xs font-extrabold text-slate-200 cursor-pointer transition">10</button>
               <button data-action="set-word-count" data-val="20" class="wpreset-btn py-2 rounded-xl bg-amber-400/20 border-2 border-amber-400 text-xs font-extrabold text-amber-200 cursor-pointer transition">20</button>
@@ -185,7 +213,7 @@
         </div>
 
         <!-- Big Cartoon Start Button -->
-        <button data-action="start-cards" class="sketch-btn w-full py-3.5 rounded-2xl bg-[#10B981] hover:bg-[#059669] border-2 border-[#6EE7B7] text-[#07261B] font-black text-base shadow-[0_5px_0_#065F46] cursor-pointer">
+        <button data-action="start-cards" class="sketch-btn sticky-play w-full py-3.5 rounded-2xl bg-[#10B981] hover:bg-[#059669] border-2 border-[#6EE7B7] text-[#07261B] font-black text-base shadow-[0_5px_0_#065F46] cursor-pointer">
           ▶ <span data-i18n="playBtn">Играть</span>
         </button>
       </div>
@@ -251,14 +279,14 @@
 
             <!-- FRONT SIDE: JUST THE WORD (CLEAN & DISTRACTION-FREE) -->
             <div id="cardFront" class="my-auto text-center px-2">
-              <div id="cardFrontMain" class="text-3xl sm:text-4xl font-black text-[#18223A] tracking-tight break-words leading-tight">Tisch</div>
+              <div id="cardFrontMain" class="word-fit text-3xl sm:text-4xl font-black text-[#18223A] tracking-tight break-words leading-tight">Tisch</div>
             </div>
 
             <!-- BACK SIDE: COLORED ARTICLE + WORD + TRANSLATION (CLEAN TYPOGRAPHY ONLY) -->
             <div id="cardBack" class="hidden my-auto text-center px-2 w-full animate-pop">
               <div class="flex items-center justify-center gap-2.5 flex-wrap mb-3" dir="ltr">
                 <span id="cardBackArt" class="px-4 py-1.5 rounded-2xl font-black text-2xl sm:text-3xl text-white bg-[#3B82F6] shadow-sm">der</span>
-                <span id="cardBackDe" class="text-3xl sm:text-4xl font-black text-[#18223A] break-words">Tisch</span>
+                <span id="cardBackDe" class="word-fit text-3xl sm:text-4xl font-black text-[#18223A] break-words">Tisch</span>
               </div>
               <div id="cardBackNat" class="text-xl sm:text-2xl font-bold text-slate-600">стол</div>
             </div>
@@ -418,7 +446,7 @@
 
       <!-- Search + Article Filter -->
       <div class="flex flex-col sm:flex-row gap-2 mb-3">
-        <input type="text" id="dictSearch" placeholder="Поиск..." class="flex-1 bg-[#1F2B4B] border-2 border-[#35487A] rounded-2xl px-4 py-2 text-sm font-bold text-[#FCF7EC] placeholder-slate-400 focus:outline-none focus:border-amber-400" />
+        <input type="text" id="dictSearch" placeholder="Поиск..." class="flex-1 bg-[#1F2B4B] border-2 border-[#35487A] rounded-2xl px-4 py-2 text-base font-bold text-[#FCF7EC] placeholder-slate-400 focus:outline-none focus:border-amber-400" />
         <div class="flex gap-1.5 items-center" dir="ltr">
           <button data-action="set-dart" data-dart="all" class="dart-btn px-3 py-2 rounded-xl text-xs font-black bg-[#FCF7EC] text-[#18223A] cursor-pointer" data-i18n="allShort">Все</button>
           <button data-action="set-dart" data-dart="der" class="dart-btn px-3 py-2 rounded-xl text-xs font-black bg-[#1F2B4B] text-[#60A5FA] border border-[#35487A] cursor-pointer">der</button>
@@ -461,7 +489,7 @@
       </label>
       <label class="block">
         <span class="text-xs font-extrabold text-slate-600" data-i18n="fCat">Категория</span>
-        <select id="addCat" class="mt-1 w-full bg-white border-2 border-[#D8CCB4] rounded-xl px-3 py-2 text-sm font-bold text-[#18223A] focus:outline-none focus:border-[#8B5CF6]"></select>
+        <select id="addCat" class="mt-1 w-full bg-white border-2 border-[#D8CCB4] rounded-xl px-3 py-2 text-base font-bold text-[#18223A] focus:outline-none focus:border-[#8B5CF6]"></select>
       </label>
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button data-action="close-add" class="py-2.5 rounded-xl font-black text-sm bg-[#EDE3CE] text-[#18223A] cursor-pointer" data-i18n="cancelBtn">Отмена</button>
@@ -483,7 +511,8 @@
         fr: { code: 'FR', rtl: false },
         ar: { code: 'AR', rtl: true },
         tn: { code: 'TN', rtl: true },
-        ps: { code: 'PS', rtl: true }
+        ps: { code: 'PS', rtl: true },
+        es: { code: 'ES', rtl: false }
       };
 
       const UI_TEXT = {
@@ -575,6 +604,28 @@
             alltag: '💬 Quotidien & Phrases'
           }
         },
+        es: {
+          tabCards: 'Tarjetas', tabBlitz: 'Blitz', tabQuest: 'Misión', tabDict: 'Palabras',
+          langLabel: 'Idioma de traducción', catsLabel: 'Categorías', availLabel: 'Disponibles',
+          countLabel: 'Número de palabras', allShort: 'Todo', dirLabel: 'Dirección',
+          playBtn: 'Jugar', exitBtn: 'Salir', dontKnowBadge: 'NO LO SABÍA', knowBadge: 'LO SABÍA',
+          showAnswerBtn: 'Ver respuesta', dontKnowBtn: 'No lo sabía', knowBtn: 'Lo sabía',
+          roundDoneTitle: '¡Ronda terminada!', roundDoneSub: 'Has repasado todas las palabras seleccionadas.',
+          attemptsLabel: 'Intentos', accuracyLabel: 'Precisión', playAgainBtn: 'Jugar otra vez',
+          settingsBtn: 'Ajustes', nextBtn: 'Siguiente', searchPh: 'Buscar palabra...',
+          cheatTitle: '💡 Trucos para los artículos (sufijos y excepciones)',
+          resetDone: 'Progreso reiniciado',
+          questBadge: '🧺 Misión', questSub: 'Elige 3 palabras adecuadas y su artículo',
+          nextQuestBtn: 'Siguiente misión', questWrongItem: '¡No encaja en esta misión!',
+          questWrongArt: 'Artículo incorrecto, ¡prueba otro!',
+          cats: {
+            klassenzimmer: '🏫 Clase',
+            gemuese: '🥦 Verduras',
+            obst: '🍎 Frutas',
+            lebensmittel: '🛒 Comida y nevera',
+            alltag: '💬 Día a día y frases'
+          }
+        },
         ar: {
           tabCards: 'بطاقات', tabBlitz: 'سريع', tabQuest: 'مهمة', tabDict: 'قاموس',
           langLabel: 'لغة الترجمة', catsLabel: 'الفئات', availLabel: 'المتاح',
@@ -646,192 +697,192 @@
       // === 2. FULL VOCABULARY DATABASE (~178 WORDS & PHRASES FROM ALL PHOTOS) ===
       const WORDS = [
         // --- 1. KLASSENZIMMER (44) ---
-        { id: 1, de: 'Tisch', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — мебель часто мужского рода (der Tisch).', tr: { ru: 'стол', uk: 'стіл', en: 'table', fr: 'table', ar: 'طاولة', tn: 'طاولة', ps: 'طاولة' } },
-        { id: 2, de: 'Stuhl', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — стул мужского рода (der Stuhl).', tr: { ru: 'стул', uk: 'стілець', en: 'chair', fr: 'chaise', ar: 'كرسي', tn: 'كرسي', ps: 'كرسي' } },
-        { id: 3, de: 'Kugelschreiber', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — окончания на -er часто мужского рода.', tr: { ru: 'шариковая ручка', uk: 'кулькова ручка', en: 'ballpoint pen', fr: 'stylo à bille', ar: 'قلم حبر جاف', tn: 'ستيلو', ps: 'قلم حبر' } },
-        { id: 4, de: 'Bleistift', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — der Stift (стержень/карандаш).', tr: { ru: 'карандаш', uk: 'олівець', en: 'pencil', fr: 'crayon', ar: 'قلم رصاص', tn: 'قلم رصاص', ps: 'قلم رصاص' } },
-        { id: 5, de: 'Radiergummi', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — ластик в классе (der Radiergummi).', tr: { ru: 'ластик', uk: 'гумка', en: 'eraser', fr: 'gomme', ar: 'ممحاة', tn: 'قومّة / محّاية', ps: 'محّاية' } },
-        { id: 6, de: 'Spitzer', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — приборы на -er (der Spitzer).', tr: { ru: 'точилка', uk: 'точилка', en: 'sharpener', fr: 'taille-crayon', ar: 'مبراة', tn: 'برّاية', ps: 'برّاية' } },
-        { id: 7, de: 'Rucksack', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — от der Sack (мешок).', tr: { ru: 'рюкзак', uk: 'рюкзак', en: 'backpack', fr: 'sac à dos', ar: 'حقيبة ظهر', tn: 'صاك آ دو / محفظة', ps: 'شنتة ظهر' } },
-        { id: 8, de: 'Fernseher', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — приборы на -er (der Fernseher).', tr: { ru: 'телевизор', uk: 'телевізор', en: 'television', fr: 'télévision', ar: 'تلفاز', tn: 'تلفزة', ps: 'تلفزيون' } },
-        { id: 9, de: 'Schrank', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — шкаф мужского рода (der Schrank).', tr: { ru: 'шкаф', uk: 'шафа', en: 'cabinet / wardrobe', fr: 'armoire', ar: 'خزانة', tn: 'خزانة / ماريو', ps: 'خزانة' } },
-        { id: 10, de: 'Marker', art: 'der', cat: 'klassenzimmer', cognate: true, rule: 'der (m.) — окончание -er (der Marker).', tr: { ru: 'маркер', uk: 'маркер', en: 'marker', fr: 'marqueur', ar: 'قلم تحديد', tn: 'ماركور', ps: 'قلم ماركر' } },
-        { id: 11, de: 'Ventilator', art: 'der', cat: 'klassenzimmer', cognate: true, rule: 'der (m.) — приборы на -or всегда der.', tr: { ru: 'вентилятор', uk: 'вентилятор', en: 'fan', fr: 'ventilateur', ar: 'مروحة', tn: 'فونتيلاتور / مروحة', ps: 'مروحة' } },
-        { id: 12, de: 'Wasserhahn', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — от der Hahn.', tr: { ru: 'водопроводный кран', uk: 'водопровідний кран', en: 'water tap / faucet', fr: 'robinet', ar: 'صنبور الماء', tn: 'سبّالة', ps: 'حنفية' } },
-        { id: 13, de: 'Mülleimer', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — от der Eimer (-er).', tr: { ru: 'мусорное ведро', uk: 'сміттєве відро', en: 'trash can', fr: 'poubelle', ar: 'سلة مهملات', tn: 'بُوبال / سطل زبلة', ps: 'سلة زبالة' } },
-        { id: 14, de: 'Lichtschalter', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — приборы на -er (der Schalter).', tr: { ru: 'выключатель', uk: 'вимикач', en: 'light switch', fr: 'interrupteur', ar: 'مفتاح الإضاءة', tn: 'قافلة الضو', ps: 'كبسة الضو' } },
-        { id: 15, de: 'Schwamm', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — губка мужского рода.', tr: { ru: 'губка', uk: 'губка', en: 'sponge', fr: 'éponge', ar: 'إسفنجة', tn: 'بونجة', ps: 'ليفة / إسفنجة' } },
-        { id: 16, de: 'Boden', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — пол (der Boden).', tr: { ru: 'пол', uk: 'підлога', en: 'floor', fr: 'sol', ar: 'أرضية', tn: 'قاعة / أرض', ps: 'أرضية' } },
-        { id: 17, de: 'Stecker', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — приборы на -er (der Stecker).', tr: { ru: 'вилка / штекер', uk: 'вилка / штекер', en: 'plug', fr: 'fiche / prise mâle', ar: 'قابس كهربائي', tn: 'فيشة', ps: 'فيش كهرباء' } },
-        { id: 18, de: 'Besen', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — метла (der Besen).', tr: { ru: 'метла / веник', uk: 'мітла / віник', en: 'broom', fr: 'balai', ar: 'مكنسة', tn: 'مكنسة', ps: 'مكنسة' } },
-        { id: 19, de: 'Tür', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — дверь женского рода (die Tür).', tr: { ru: 'дверь', uk: 'двері', en: 'door', fr: 'porte', ar: 'باب', tn: 'باب', ps: 'باب' } },
-        { id: 20, de: 'Tafel', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — классная доска (die Tafel).', tr: { ru: 'классная доска', uk: 'класна дошка', en: 'blackboard / board', fr: 'tableau', ar: 'سبورة', tn: 'سبّورة / طابلو', ps: 'لوح' } },
-        { id: 21, de: 'Kreide', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Kreide).', tr: { ru: 'мел', uk: 'крейда', en: 'chalk', fr: 'craie', ar: 'طبشور', tn: 'طباشير', ps: 'طبشورة' } },
-        { id: 22, de: 'Flasche', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Flasche).', tr: { ru: 'бутылка', uk: 'пляшка', en: 'bottle', fr: 'bouteille', ar: 'زجاجة / قارورة', tn: 'دبّوزة', ps: 'قنينة' } },
-        { id: 23, de: 'Tasche', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Tasche).', tr: { ru: 'сумка', uk: 'сумка', en: 'bag', fr: 'sac', ar: 'حقيبة', tn: 'صاك', ps: 'شنتة' } },
-        { id: 24, de: 'Heizung', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — суффикс -ung всегда женского рода.', tr: { ru: 'батарея / отопление', uk: 'батарея / опалення', en: 'heating / radiator', fr: 'chauffage', ar: 'تدفئة', tn: 'شوفاج', ps: 'تدفئة / صوبة' } },
-        { id: 25, de: 'Jacke', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Jacke).', tr: { ru: 'куртка', uk: 'куртка', en: 'jacket', fr: 'veste', ar: 'سترة / معطف', tn: 'فيستة / جاكيت', ps: 'جاكيت' } },
-        { id: 26, de: 'Uhr', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — часы женского рода (die Uhr).', tr: { ru: 'часы', uk: 'годинник', en: 'clock / watch', fr: 'horloge / montre', ar: 'ساعة', tn: 'منقالة / ساعة', ps: 'ساعة' } },
-        { id: 27, de: 'Wand', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — стена женского рода (die Wand).', tr: { ru: 'стена', uk: 'стіна', en: 'wall', fr: 'mur', ar: 'حائط / جدار', tn: 'حيط', ps: 'حيط' } },
-        { id: 28, de: 'Decke', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Decke).', tr: { ru: 'потолок / одеяло', uk: 'стеля / ковдра', en: 'ceiling / blanket', fr: 'plafond / couverture', ar: 'سقف / بطانية', tn: 'سقف / غطاء', ps: 'سقف / حرام' } },
-        { id: 29, de: 'Garderobe', art: 'die', cat: 'klassenzimmer', cognate: true, rule: 'die (f.) — окончание -e (die Garderobe).', tr: { ru: 'гардероб / вешалка', uk: 'гардероб / вішалка', en: 'coat rack / wardrobe', fr: 'vestiaire', ar: 'علاقة ملابس', tn: 'علّاقة دبش', ps: 'علّاقة أواعي' } },
-        { id: 30, de: 'Lampe', art: 'die', cat: 'klassenzimmer', cognate: true, rule: 'die (f.) — окончание -e (die Lampe).', tr: { ru: 'лампа', uk: 'лампа', en: 'lamp', fr: 'lampe', ar: 'مصباح', tn: 'لمبة / ضو', ps: 'لمبة' } },
-        { id: 31, de: 'Steckdose', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — от die Dose (-e).', tr: { ru: 'розетка', uk: 'розетка', en: 'power socket', fr: 'prise électrique', ar: 'مقبس كهرباء', tn: 'بريز', ps: 'إبريز كهرباء' } },
-        { id: 32, de: 'Fenster', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — исключение из -er: das Fenster.', tr: { ru: 'окно', uk: 'вікно', en: 'window', fr: 'fenêtre', ar: 'نافذة', tn: 'شبّاك', ps: 'شبّاك' } },
-        { id: 33, de: 'Mäppchen', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'пенал', uk: 'пенал', en: 'pencil case', fr: 'trousse', ar: 'مقلمة', tn: 'تروس / مقلمة', ps: 'مقلمة' } },
-        { id: 34, de: 'Buch', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — книга среднего рода (das Buch).', tr: { ru: 'книга', uk: 'книга', en: 'book', fr: 'livre', ar: 'كتاب', tn: 'كتاب', ps: 'كتاب' } },
-        { id: 35, de: 'Heft', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — тетрадь (das Heft).', tr: { ru: 'тетрадь', uk: 'зошит', en: 'notebook', fr: 'cahier', ar: 'دفتر', tn: 'كراس', ps: 'دفتر' } },
-        { id: 36, de: 'Regal', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — стеллаж / полка (das Regal).', tr: { ru: 'полка / стеллаж', uk: 'полиця / стелаж', en: 'shelf', fr: 'étagère', ar: 'رف', tn: 'رف', ps: 'رف' } },
-        { id: 37, de: 'Waschbecken', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — от das Becken.', tr: { ru: 'раковина', uk: 'раковина / умивальник', en: 'sink / washbasin', fr: 'lavabo', ar: 'مغسلة', tn: 'لافابو', ps: 'مغسلة' } },
-        { id: 38, de: 'Bild', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — картина / картинка (das Bild).', tr: { ru: 'картина / картинка', uk: 'картина / зображення', en: 'picture / image', fr: 'image / tableau', ar: 'صورة / لوحة', tn: 'تصويرة', ps: 'صورة' } },
-        { id: 39, de: 'Foto', art: 'das', cat: 'klassenzimmer', cognate: true, rule: 'das (n.) — слова на -o (das Foto).', tr: { ru: 'фото', uk: 'фото', en: 'photo', fr: 'photo', ar: 'صورة فوتوغرافية', tn: 'فوطو / تصويرة', ps: 'صورة' } },
-        { id: 40, de: 'Papier', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — бумага (das Papier).', tr: { ru: 'бумага', uk: 'папір', en: 'paper', fr: 'papier', ar: 'ورق', tn: 'ورق / كاغط', ps: 'ورق' } },
-        { id: 41, de: 'Blatt', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — лист бумаги (das Blatt).', tr: { ru: 'лист бумаги', uk: 'аркуш паперу', en: 'sheet of paper', fr: 'feuille', ar: 'ورقة', tn: 'ورقة', ps: 'ورقة' } },
-        { id: 42, de: 'Handy', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — слова на -y (das Handy).', tr: { ru: 'мобильный телефон', uk: 'мобільний телефон', en: 'mobile phone', fr: 'téléphone portable', ar: 'هاتف محمول', tn: 'بورتابل / تليفون', ps: 'خلوي / جوال' } },
-        { id: 43, de: 'Telefon', art: 'das', cat: 'klassenzimmer', cognate: true, rule: 'das (n.) — телефон (das Telefon).', tr: { ru: 'телефон', uk: 'телефон', en: 'telephone', fr: 'téléphone', ar: 'هاتف', tn: 'تليفون', ps: 'تلفون' } },
-        { id: 44, de: 'Lineal', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — линейка (das Lineal).', tr: { ru: 'линейка', uk: 'лінійка', en: 'ruler', fr: 'règle', ar: 'مسطرة', tn: 'مسطرة', ps: 'مسطرة' } },
+        { id: 1, de: 'Tisch', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — мебель часто мужского рода (der Tisch).', tr: { ru: 'стол', uk: 'стіл', en: 'table', fr: 'table', ar: 'طاولة', tn: 'طاولة', ps: 'طاولة', es: 'mesa' } },
+        { id: 2, de: 'Stuhl', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — стул мужского рода (der Stuhl).', tr: { ru: 'стул', uk: 'стілець', en: 'chair', fr: 'chaise', ar: 'كرسي', tn: 'كرسي', ps: 'كرسي', es: 'silla' } },
+        { id: 3, de: 'Kugelschreiber', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — окончания на -er часто мужского рода.', tr: { ru: 'шариковая ручка', uk: 'кулькова ручка', en: 'ballpoint pen', fr: 'stylo à bille', ar: 'قلم حبر جاف', tn: 'ستيلو', ps: 'قلم حبر', es: 'bolígrafo' } },
+        { id: 4, de: 'Bleistift', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — der Stift (стержень/карандаш).', tr: { ru: 'карандаш', uk: 'олівець', en: 'pencil', fr: 'crayon', ar: 'قلم رصاص', tn: 'قلم رصاص', ps: 'قلم رصاص', es: 'lápiz' } },
+        { id: 5, de: 'Radiergummi', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — ластик в классе (der Radiergummi).', tr: { ru: 'ластик', uk: 'гумка', en: 'eraser', fr: 'gomme', ar: 'ممحاة', tn: 'قومّة / محّاية', ps: 'محّاية', es: 'goma de borrar' } },
+        { id: 6, de: 'Spitzer', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — приборы на -er (der Spitzer).', tr: { ru: 'точилка', uk: 'точилка', en: 'sharpener', fr: 'taille-crayon', ar: 'مبراة', tn: 'برّاية', ps: 'برّاية', es: 'sacapuntas' } },
+        { id: 7, de: 'Rucksack', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — от der Sack (мешок).', tr: { ru: 'рюкзак', uk: 'рюкзак', en: 'backpack', fr: 'sac à dos', ar: 'حقيبة ظهر', tn: 'صاك آ دو / محفظة', ps: 'شنتة ظهر', es: 'mochila' } },
+        { id: 8, de: 'Fernseher', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — приборы на -er (der Fernseher).', tr: { ru: 'телевизор', uk: 'телевізор', en: 'television', fr: 'télévision', ar: 'تلفاز', tn: 'تلفزة', ps: 'تلفزيون', es: 'televisor' } },
+        { id: 9, de: 'Schrank', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — шкаф мужского рода (der Schrank).', tr: { ru: 'шкаф', uk: 'шафа', en: 'cabinet / wardrobe', fr: 'armoire', ar: 'خزانة', tn: 'خزانة / ماريو', ps: 'خزانة', es: 'armario' } },
+        { id: 10, de: 'Marker', art: 'der', cat: 'klassenzimmer', cognate: true, rule: 'der (m.) — окончание -er (der Marker).', tr: { ru: 'маркер', uk: 'маркер', en: 'marker', fr: 'marqueur', ar: 'قلم تحديد', tn: 'ماركور', ps: 'قلم ماركر', es: 'rotulador' } },
+        { id: 11, de: 'Ventilator', art: 'der', cat: 'klassenzimmer', cognate: true, rule: 'der (m.) — приборы на -or всегда der.', tr: { ru: 'вентилятор', uk: 'вентилятор', en: 'fan', fr: 'ventilateur', ar: 'مروحة', tn: 'فونتيلاتور / مروحة', ps: 'مروحة', es: 'ventilador' } },
+        { id: 12, de: 'Wasserhahn', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — от der Hahn.', tr: { ru: 'водопроводный кран', uk: 'водопровідний кран', en: 'water tap / faucet', fr: 'robinet', ar: 'صنبور الماء', tn: 'سبّالة', ps: 'حنفية', es: 'grifo' } },
+        { id: 13, de: 'Mülleimer', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — от der Eimer (-er).', tr: { ru: 'мусорное ведро', uk: 'сміттєве відро', en: 'trash can', fr: 'poubelle', ar: 'سلة مهملات', tn: 'بُوبال / سطل زبلة', ps: 'سلة زبالة', es: 'cubo de basura' } },
+        { id: 14, de: 'Lichtschalter', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — приборы на -er (der Schalter).', tr: { ru: 'выключатель', uk: 'вимикач', en: 'light switch', fr: 'interrupteur', ar: 'مفتاح الإضاءة', tn: 'قافلة الضو', ps: 'كبسة الضو', es: 'interruptor de luz' } },
+        { id: 15, de: 'Schwamm', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — губка мужского рода.', tr: { ru: 'губка', uk: 'губка', en: 'sponge', fr: 'éponge', ar: 'إسفنجة', tn: 'بونجة', ps: 'ليفة / إسفنجة', es: 'esponja' } },
+        { id: 16, de: 'Boden', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — пол (der Boden).', tr: { ru: 'пол', uk: 'підлога', en: 'floor', fr: 'sol', ar: 'أرضية', tn: 'قاعة / أرض', ps: 'أرضية', es: 'suelo' } },
+        { id: 17, de: 'Stecker', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — приборы на -er (der Stecker).', tr: { ru: 'вилка / штекер', uk: 'вилка / штекер', en: 'plug', fr: 'fiche / prise mâle', ar: 'قابس كهربائي', tn: 'فيشة', ps: 'فيش كهرباء', es: 'enchufe (clavija)' } },
+        { id: 18, de: 'Besen', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — метла (der Besen).', tr: { ru: 'метла / веник', uk: 'мітла / віник', en: 'broom', fr: 'balai', ar: 'مكنسة', tn: 'مكنسة', ps: 'مكنسة', es: 'escoba' } },
+        { id: 19, de: 'Tür', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — дверь женского рода (die Tür).', tr: { ru: 'дверь', uk: 'двері', en: 'door', fr: 'porte', ar: 'باب', tn: 'باب', ps: 'باب', es: 'puerta' } },
+        { id: 20, de: 'Tafel', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — классная доска (die Tafel).', tr: { ru: 'классная доска', uk: 'класна дошка', en: 'blackboard / board', fr: 'tableau', ar: 'سبورة', tn: 'سبّورة / طابلو', ps: 'لوح', es: 'pizarra' } },
+        { id: 21, de: 'Kreide', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Kreide).', tr: { ru: 'мел', uk: 'крейда', en: 'chalk', fr: 'craie', ar: 'طبشور', tn: 'طباشير', ps: 'طبشورة', es: 'tiza' } },
+        { id: 22, de: 'Flasche', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Flasche).', tr: { ru: 'бутылка', uk: 'пляшка', en: 'bottle', fr: 'bouteille', ar: 'زجاجة / قارورة', tn: 'دبّوزة', ps: 'قنينة', es: 'botella' } },
+        { id: 23, de: 'Tasche', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Tasche).', tr: { ru: 'сумка', uk: 'сумка', en: 'bag', fr: 'sac', ar: 'حقيبة', tn: 'صاك', ps: 'شنتة', es: 'bolso / bolsa' } },
+        { id: 24, de: 'Heizung', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — суффикс -ung всегда женского рода.', tr: { ru: 'батарея / отопление', uk: 'батарея / опалення', en: 'heating / radiator', fr: 'chauffage', ar: 'تدفئة', tn: 'شوفاج', ps: 'تدفئة / صوبة', es: 'calefacción / radiador' } },
+        { id: 25, de: 'Jacke', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Jacke).', tr: { ru: 'куртка', uk: 'куртка', en: 'jacket', fr: 'veste', ar: 'سترة / معطف', tn: 'فيستة / جاكيت', ps: 'جاكيت', es: 'chaqueta' } },
+        { id: 26, de: 'Uhr', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — часы женского рода (die Uhr).', tr: { ru: 'часы', uk: 'годинник', en: 'clock / watch', fr: 'horloge / montre', ar: 'ساعة', tn: 'منقالة / ساعة', ps: 'ساعة', es: 'reloj' } },
+        { id: 27, de: 'Wand', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — стена женского рода (die Wand).', tr: { ru: 'стена', uk: 'стіна', en: 'wall', fr: 'mur', ar: 'حائط / جدار', tn: 'حيط', ps: 'حيط', es: 'pared' } },
+        { id: 28, de: 'Decke', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Decke).', tr: { ru: 'потолок / одеяло', uk: 'стеля / ковдра', en: 'ceiling / blanket', fr: 'plafond / couverture', ar: 'سقف / بطانية', tn: 'سقف / غطاء', ps: 'سقف / حرام', es: 'techo / manta' } },
+        { id: 29, de: 'Garderobe', art: 'die', cat: 'klassenzimmer', cognate: true, rule: 'die (f.) — окончание -e (die Garderobe).', tr: { ru: 'гардероб / вешалка', uk: 'гардероб / вішалка', en: 'coat rack / wardrobe', fr: 'vestiaire', ar: 'علاقة ملابس', tn: 'علّاقة دبش', ps: 'علّاقة أواعي', es: 'perchero / guardarropa' } },
+        { id: 30, de: 'Lampe', art: 'die', cat: 'klassenzimmer', cognate: true, rule: 'die (f.) — окончание -e (die Lampe).', tr: { ru: 'лампа', uk: 'лампа', en: 'lamp', fr: 'lampe', ar: 'مصباح', tn: 'لمبة / ضو', ps: 'لمبة', es: 'lámpara' } },
+        { id: 31, de: 'Steckdose', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — от die Dose (-e).', tr: { ru: 'розетка', uk: 'розетка', en: 'power socket', fr: 'prise électrique', ar: 'مقبس كهرباء', tn: 'بريز', ps: 'إبريز كهرباء', es: 'enchufe (toma de corriente)' } },
+        { id: 32, de: 'Fenster', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — исключение из -er: das Fenster.', tr: { ru: 'окно', uk: 'вікно', en: 'window', fr: 'fenêtre', ar: 'نافذة', tn: 'شبّاك', ps: 'شبّاك', es: 'ventana' } },
+        { id: 33, de: 'Mäppchen', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'пенал', uk: 'пенал', en: 'pencil case', fr: 'trousse', ar: 'مقلمة', tn: 'تروس / مقلمة', ps: 'مقلمة', es: 'estuche' } },
+        { id: 34, de: 'Buch', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — книга среднего рода (das Buch).', tr: { ru: 'книга', uk: 'книга', en: 'book', fr: 'livre', ar: 'كتاب', tn: 'كتاب', ps: 'كتاب', es: 'libro' } },
+        { id: 35, de: 'Heft', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — тетрадь (das Heft).', tr: { ru: 'тетрадь', uk: 'зошит', en: 'notebook', fr: 'cahier', ar: 'دفتر', tn: 'كراس', ps: 'دفتر', es: 'cuaderno' } },
+        { id: 36, de: 'Regal', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — стеллаж / полка (das Regal).', tr: { ru: 'полка / стеллаж', uk: 'полиця / стелаж', en: 'shelf', fr: 'étagère', ar: 'رف', tn: 'رف', ps: 'رف', es: 'estantería' } },
+        { id: 37, de: 'Waschbecken', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — от das Becken.', tr: { ru: 'раковина', uk: 'раковина / умивальник', en: 'sink / washbasin', fr: 'lavabo', ar: 'مغسلة', tn: 'لافابو', ps: 'مغسلة', es: 'lavabo' } },
+        { id: 38, de: 'Bild', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — картина / картинка (das Bild).', tr: { ru: 'картина / картинка', uk: 'картина / зображення', en: 'picture / image', fr: 'image / tableau', ar: 'صورة / لوحة', tn: 'تصويرة', ps: 'صورة', es: 'cuadro / imagen' } },
+        { id: 39, de: 'Foto', art: 'das', cat: 'klassenzimmer', cognate: true, rule: 'das (n.) — слова на -o (das Foto).', tr: { ru: 'фото', uk: 'фото', en: 'photo', fr: 'photo', ar: 'صورة فوتوغرافية', tn: 'فوطو / تصويرة', ps: 'صورة', es: 'foto' } },
+        { id: 40, de: 'Papier', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — бумага (das Papier).', tr: { ru: 'бумага', uk: 'папір', en: 'paper', fr: 'papier', ar: 'ورق', tn: 'ورق / كاغط', ps: 'ورق', es: 'papel' } },
+        { id: 41, de: 'Blatt', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — лист бумаги (das Blatt).', tr: { ru: 'лист бумаги', uk: 'аркуш паперу', en: 'sheet of paper', fr: 'feuille', ar: 'ورقة', tn: 'ورقة', ps: 'ورقة', es: 'hoja de papel' } },
+        { id: 42, de: 'Handy', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — слова на -y (das Handy).', tr: { ru: 'мобильный телефон', uk: 'мобільний телефон', en: 'mobile phone', fr: 'téléphone portable', ar: 'هاتف محمول', tn: 'بورتابل / تليفون', ps: 'خلوي / جوال', es: 'móvil' } },
+        { id: 43, de: 'Telefon', art: 'das', cat: 'klassenzimmer', cognate: true, rule: 'das (n.) — телефон (das Telefon).', tr: { ru: 'телефон', uk: 'телефон', en: 'telephone', fr: 'téléphone', ar: 'هاتف', tn: 'تليفون', ps: 'تلفون', es: 'teléfono' } },
+        { id: 44, de: 'Lineal', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — линейка (das Lineal).', tr: { ru: 'линейка', uk: 'лінійка', en: 'ruler', fr: 'règle', ar: 'مسطرة', tn: 'مسطرة', ps: 'مسطرة', es: 'regla' } },
 
         // --- 2. GEMÜSE (36) ---
-        { id: 45, de: 'Spitzpaprika', art: 'die', cat: 'gemuese', rule: 'die (f.) — перец женского рода (die Paprika).', tr: { ru: 'острый перец / рамиро', uk: 'гострий перець', en: 'pointed pepper', fr: 'poivron pointu', ar: 'فلفل حار / مدبب', tn: 'فلفل برّ العبيد', ps: 'فلفل حار' } },
-        { id: 46, de: 'Tomate', art: 'die', cat: 'gemuese', cognate: true, rule: 'die (f.) — окончание -e (die Tomate).', tr: { ru: 'помидор', uk: 'помідор', en: 'tomato', fr: 'tomate', ar: 'طماطم', tn: 'طماطم', ps: 'بندورة' } },
-        { id: 47, de: 'Karotte', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Karotte).', tr: { ru: 'морковь', uk: 'морква', en: 'carrot', fr: 'carotte', ar: 'جزر', tn: 'سفنارية', ps: 'جزر' } },
-        { id: 48, de: 'Paprika', art: 'die', cat: 'gemuese', cognate: true, rule: 'die (f.) — перец женского рода (die Paprika).', tr: { ru: 'сладкий перец', uk: 'солодкий перець', en: 'bell pepper', fr: 'poivron', ar: 'فلفل حلو', tn: 'فلفل حلو', ps: 'فليفلة' } },
-        { id: 49, de: 'Zwiebel', art: 'die', cat: 'gemuese', rule: 'die (f.) — репчатый лук (die Zwiebel).', tr: { ru: 'репчатый лук', uk: 'ріпчаста цибуля', en: 'onion', fr: 'oignon', ar: 'بصل', tn: 'بصل', ps: 'بصل' } },
-        { id: 50, de: 'Zucchini', art: 'die', cat: 'gemuese', cognate: true, rule: 'die (f.) — цукини женского рода (die Zucchini).', tr: { ru: 'цукини / кабачок', uk: 'цукіні / кабачок', en: 'zucchini / courgette', fr: 'courgette', ar: 'كوسا', tn: 'قرع أخضر', ps: 'كوسا' } },
-        { id: 51, de: 'Gurke', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Gurke).', tr: { ru: 'огурец', uk: 'огірок', en: 'cucumber', fr: 'concombre', ar: 'خيار', tn: 'فقّوس / خيار', ps: 'خيار' } },
-        { id: 52, de: 'Rote Bete', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Rote Bete).', tr: { ru: 'свёкла', uk: 'буряк', en: 'beetroot', fr: 'betterave', ar: 'شمندر', tn: 'بطراف', ps: 'شمندر' } },
-        { id: 53, de: 'Aubergine', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Aubergine).', tr: { ru: 'баклажан', uk: 'баклажан', en: 'eggplant / aubergine', fr: 'aubergine', ar: 'باذنجان', tn: 'بذنجال', ps: 'باذنجان' } },
-        { id: 54, de: 'Artischocke', art: 'die', cat: 'gemuese', cognate: true, rule: 'die (f.) — окончание -e (die Artischocke).', tr: { ru: 'артишок', uk: 'артишок', en: 'artichoke', fr: 'artichaut', ar: 'خرشوف / أرضي شوكي', tn: 'قنّارية', ps: 'أرضي شوكي' } },
-        { id: 55, de: 'Pastinake', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Pastinake).', tr: { ru: 'пастернак', uk: 'пастернак', en: 'parsnip', fr: 'panais', ar: 'جزر أبيض', tn: 'لفت أبيض', ps: 'جزر أبيض' } },
-        { id: 56, de: 'Linse', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Linse).', tr: { ru: 'чечевица', uk: 'сочевиця', en: 'lentil', fr: 'lentille', ar: 'عدس', tn: 'عدس', ps: 'عدس' } },
-        { id: 57, de: 'Erbse', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Erbse).', tr: { ru: 'горох', uk: 'горох', en: 'pea', fr: 'petit pois', ar: 'بازلاء', tn: 'جلبانة', ps: 'بازيلا' } },
-        { id: 58, de: 'Bohne', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Bohne).', tr: { ru: 'фасоль', uk: 'квасоля', en: 'bean', fr: 'haricot', ar: 'فاصولياء', tn: 'لوبيا', ps: 'فاصوليا' } },
-        { id: 59, de: 'grüne Bohne', art: 'die', cat: 'gemuese', rule: 'die (f.) — от die Bohne (-e).', tr: { ru: 'стручковая фасоль', uk: 'стручкова квасоля', en: 'green bean', fr: 'haricot vert', ar: 'فاصولياء خضراء', tn: 'لوبيا خضراء', ps: 'فاصوليا خضراء' } },
-        { id: 60, de: 'Kartoffel', art: 'die', cat: 'gemuese', rule: 'die (f.) — картофель женского рода.', tr: { ru: 'картофель', uk: 'картопля', en: 'potato', fr: 'pomme de terre', ar: 'بطاطس', tn: 'بطاطا', ps: 'بطاطا' } },
-        { id: 61, de: 'Petersilie', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Petersilie).', tr: { ru: 'петрушка', uk: 'петрушка', en: 'parsley', fr: 'persil', ar: 'بقدونس', tn: 'معدنوس', ps: 'بقدونس' } },
-        { id: 62, de: 'Kopfsalat', art: 'der', cat: 'gemuese', rule: 'der (m.) — салат мужского рода (der Salat).', tr: { ru: 'кочанный салат', uk: 'качанний салат', en: 'head lettuce', fr: 'laitue', ar: 'خس', tn: 'سلاطة خضراء / خس', ps: 'خس' } },
-        { id: 63, de: 'Kohlrabi', art: 'der', cat: 'gemuese', rule: 'der (m.) — вся капуста (Kohl) мужского рода.', tr: { ru: 'кольраби', uk: 'кольрабі', en: 'kohlrabi', fr: 'chou-rave', ar: 'كرنب ساقي', tn: 'كرنب', ps: 'ملفوف ساقي' } },
-        { id: 64, de: 'Lauch', art: 'der', cat: 'gemuese', rule: 'der (m.) — весь лук на -lauch мужского рода.', tr: { ru: 'лук-порей', uk: 'цибуля-порей', en: 'leek', fr: 'poireau', ar: 'كراث', tn: 'بورو', ps: 'كراث' } },
-        { id: 65, de: 'Mais', art: 'der', cat: 'gemuese', rule: 'der (m.) — кукуруза мужского рода.', tr: { ru: 'кукуруза', uk: 'кукурудза', en: 'corn', fr: 'maïs', ar: 'ذرة', tn: 'سبول / ذرة', ps: 'ذرة' } },
-        { id: 66, de: 'Knoblauch', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -lauch всегда der.', tr: { ru: 'чеснок', uk: 'часник', en: 'garlic', fr: 'ail', ar: 'ثوم', tn: 'ثوم', ps: 'توم' } },
-        { id: 67, de: 'Fenchel', art: 'der', cat: 'gemuese', rule: 'der (m.) — фенхель мужского рода.', tr: { ru: 'фенхель', uk: 'фенхель', en: 'fennel', fr: 'fenouil', ar: 'شمر', tn: 'بسباس', ps: 'شومر' } },
-        { id: 68, de: 'Kürbis', art: 'der', cat: 'gemuese', rule: 'der (m.) — исключение среди овощей: der Kürbis.', tr: { ru: 'тыква', uk: 'гарбуз', en: 'pumpkin', fr: 'citrouille', ar: 'يقطين / قرع', tn: 'قرع أحمر', ps: 'قرع / يقطين' } },
-        { id: 69, de: 'Rosenkohl', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -kohl всегда der.', tr: { ru: 'брюссельская капуста', uk: 'брюссельська капуста', en: 'Brussels sprouts', fr: 'choux de Bruxelles', ar: 'كرنب بروكسل', tn: 'كرنب صغير', ps: 'ملفوف صغير' } },
-        { id: 70, de: 'Spinat', art: 'der', cat: 'gemuese', cognate: true, rule: 'der (m.) — шпинат мужского рода.', tr: { ru: 'шпинат', uk: 'шпинат', en: 'spinach', fr: 'épinards', ar: 'سبانخ', tn: 'سبناخ', ps: 'سبانخ' } },
-        { id: 71, de: 'Mangold', art: 'der', cat: 'gemuese', rule: 'der (m.) — мангольд мужского рода.', tr: { ru: 'мангольд', uk: 'мангольд', en: 'Swiss chard', fr: 'blette', ar: 'سلق', tn: 'سلق', ps: 'سلق' } },
-        { id: 72, de: 'Sellerie', art: 'der', cat: 'gemuese', rule: 'der (m.) — сельдерей мужского рода.', tr: { ru: 'сельдерей', uk: 'селера', en: 'celery', fr: 'céleri', ar: 'كرفس', tn: 'كرافس', ps: 'كرفس' } },
-        { id: 73, de: 'Weißkohl', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -kohl всегда der.', tr: { ru: 'белокочанная капуста', uk: 'білокачанна капуста', en: 'white cabbage', fr: 'chou blanc', ar: 'ملفوف أبيض', tn: 'كرنب أبيض', ps: 'ملفوف أبيض' } },
-        { id: 74, de: 'Wirsing', art: 'der', cat: 'gemuese', rule: 'der (m.) — савойская капуста (der Wirsing).', tr: { ru: 'савойская капуста', uk: 'савойська капуста', en: 'savoy cabbage', fr: 'chou frisé', ar: 'ملفوف مجعد', tn: 'كرنب', ps: 'ملفوف' } },
-        { id: 75, de: 'Blumenkohl', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -kohl всегда der.', tr: { ru: 'цветная капуста', uk: 'цвітна капуста', en: 'cauliflower', fr: 'chou-fleur', ar: 'قرنبيط', tn: 'بروكلو أبيض / شوفلور', ps: 'زهرة' } },
-        { id: 76, de: 'Chinakohl', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -kohl всегда der.', tr: { ru: 'пекинская капуста', uk: 'пекінська капуста', en: 'Chinese cabbage', fr: 'chou chinois', ar: 'ملفوف صيني', tn: 'كرنب صيني', ps: 'ملفوف صيني' } },
-        { id: 77, de: 'Brokkoli', art: 'der', cat: 'gemuese', cognate: true, rule: 'der (m.) — брокколи мужского рода.', tr: { ru: 'брокколи', uk: 'броколі', en: 'broccoli', fr: 'brocoli', ar: 'بروكلي', tn: 'بروكلو أخضر', ps: 'بروكلي' } },
-        { id: 78, de: 'Schnittlauch', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -lauch всегда der.', tr: { ru: 'зелёный лук', uk: 'зелена цибуля', en: 'chives', fr: 'ciboulette', ar: 'ثوم معمر / بصل أخضر', tn: 'بصل أخضر', ps: 'بصل أخضر' } },
-        { id: 79, de: 'Dill', art: 'der', cat: 'gemuese', rule: 'der (m.) — укроп мужского рода (der Dill).', tr: { ru: 'укроп', uk: 'кріп', en: 'dill', fr: 'aneth', ar: 'شبت', tn: 'بسباس أخضر / شبت', ps: 'شبت / جرادة' } },
-        { id: 80, de: 'Radieschen', art: 'das', cat: 'gemuese', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'редис', uk: 'редиска', en: 'radish', fr: 'radis', ar: 'فجل', tn: 'فجل', ps: 'فجل' } },
+        { id: 45, de: 'Spitzpaprika', art: 'die', cat: 'gemuese', rule: 'die (f.) — перец женского рода (die Paprika).', tr: { ru: 'острый перец / рамиро', uk: 'гострий перець', en: 'pointed pepper', fr: 'poivron pointu', ar: 'فلفل حار / مدبب', tn: 'فلفل برّ العبيد', ps: 'فلفل حار', es: 'pimiento puntiagudo' } },
+        { id: 46, de: 'Tomate', art: 'die', cat: 'gemuese', cognate: true, rule: 'die (f.) — окончание -e (die Tomate).', tr: { ru: 'помидор', uk: 'помідор', en: 'tomato', fr: 'tomate', ar: 'طماطم', tn: 'طماطم', ps: 'بندورة', es: 'tomate' } },
+        { id: 47, de: 'Karotte', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Karotte).', tr: { ru: 'морковь', uk: 'морква', en: 'carrot', fr: 'carotte', ar: 'جزر', tn: 'سفنارية', ps: 'جزر', es: 'zanahoria' } },
+        { id: 48, de: 'Paprika', art: 'die', cat: 'gemuese', cognate: true, rule: 'die (f.) — перец женского рода (die Paprika).', tr: { ru: 'сладкий перец', uk: 'солодкий перець', en: 'bell pepper', fr: 'poivron', ar: 'فلفل حلو', tn: 'فلفل حلو', ps: 'فليفلة', es: 'pimiento' } },
+        { id: 49, de: 'Zwiebel', art: 'die', cat: 'gemuese', rule: 'die (f.) — репчатый лук (die Zwiebel).', tr: { ru: 'репчатый лук', uk: 'ріпчаста цибуля', en: 'onion', fr: 'oignon', ar: 'بصل', tn: 'بصل', ps: 'بصل', es: 'cebolla' } },
+        { id: 50, de: 'Zucchini', art: 'die', cat: 'gemuese', cognate: true, rule: 'die (f.) — цукини женского рода (die Zucchini).', tr: { ru: 'цукини / кабачок', uk: 'цукіні / кабачок', en: 'zucchini / courgette', fr: 'courgette', ar: 'كوسا', tn: 'قرع أخضر', ps: 'كوسا', es: 'calabacín' } },
+        { id: 51, de: 'Gurke', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Gurke).', tr: { ru: 'огурец', uk: 'огірок', en: 'cucumber', fr: 'concombre', ar: 'خيار', tn: 'فقّوس / خيار', ps: 'خيار', es: 'pepino' } },
+        { id: 52, de: 'Rote Bete', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Rote Bete).', tr: { ru: 'свёкла', uk: 'буряк', en: 'beetroot', fr: 'betterave', ar: 'شمندر', tn: 'بطراف', ps: 'شمندر', es: 'remolacha' } },
+        { id: 53, de: 'Aubergine', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Aubergine).', tr: { ru: 'баклажан', uk: 'баклажан', en: 'eggplant / aubergine', fr: 'aubergine', ar: 'باذنجان', tn: 'بذنجال', ps: 'باذنجان', es: 'berenjena' } },
+        { id: 54, de: 'Artischocke', art: 'die', cat: 'gemuese', cognate: true, rule: 'die (f.) — окончание -e (die Artischocke).', tr: { ru: 'артишок', uk: 'артишок', en: 'artichoke', fr: 'artichaut', ar: 'خرشوف / أرضي شوكي', tn: 'قنّارية', ps: 'أرضي شوكي', es: 'alcachofa' } },
+        { id: 55, de: 'Pastinake', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Pastinake).', tr: { ru: 'пастернак', uk: 'пастернак', en: 'parsnip', fr: 'panais', ar: 'جزر أبيض', tn: 'لفت أبيض', ps: 'جزر أبيض', es: 'chirivía' } },
+        { id: 56, de: 'Linse', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Linse).', tr: { ru: 'чечевица', uk: 'сочевиця', en: 'lentil', fr: 'lentille', ar: 'عدس', tn: 'عدس', ps: 'عدس', es: 'lenteja' } },
+        { id: 57, de: 'Erbse', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Erbse).', tr: { ru: 'горох', uk: 'горох', en: 'pea', fr: 'petit pois', ar: 'بازلاء', tn: 'جلبانة', ps: 'بازيلا', es: 'guisante' } },
+        { id: 58, de: 'Bohne', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Bohne).', tr: { ru: 'фасоль', uk: 'квасоля', en: 'bean', fr: 'haricot', ar: 'فاصولياء', tn: 'لوبيا', ps: 'فاصوليا', es: 'judía / alubia' } },
+        { id: 59, de: 'grüne Bohne', art: 'die', cat: 'gemuese', rule: 'die (f.) — от die Bohne (-e).', tr: { ru: 'стручковая фасоль', uk: 'стручкова квасоля', en: 'green bean', fr: 'haricot vert', ar: 'فاصولياء خضراء', tn: 'لوبيا خضراء', ps: 'فاصوليا خضراء', es: 'judía verde' } },
+        { id: 60, de: 'Kartoffel', art: 'die', cat: 'gemuese', rule: 'die (f.) — картофель женского рода.', tr: { ru: 'картофель', uk: 'картопля', en: 'potato', fr: 'pomme de terre', ar: 'بطاطس', tn: 'بطاطا', ps: 'بطاطا', es: 'patata' } },
+        { id: 61, de: 'Petersilie', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Petersilie).', tr: { ru: 'петрушка', uk: 'петрушка', en: 'parsley', fr: 'persil', ar: 'بقدونس', tn: 'معدنوس', ps: 'بقدونس', es: 'perejil' } },
+        { id: 62, de: 'Kopfsalat', art: 'der', cat: 'gemuese', rule: 'der (m.) — салат мужского рода (der Salat).', tr: { ru: 'кочанный салат', uk: 'качанний салат', en: 'head lettuce', fr: 'laitue', ar: 'خس', tn: 'سلاطة خضراء / خس', ps: 'خس', es: 'lechuga' } },
+        { id: 63, de: 'Kohlrabi', art: 'der', cat: 'gemuese', rule: 'der (m.) — вся капуста (Kohl) мужского рода.', tr: { ru: 'кольраби', uk: 'кольрабі', en: 'kohlrabi', fr: 'chou-rave', ar: 'كرنب ساقي', tn: 'كرنب', ps: 'ملفوف ساقي', es: 'colinabo' } },
+        { id: 64, de: 'Lauch', art: 'der', cat: 'gemuese', rule: 'der (m.) — весь лук на -lauch мужского рода.', tr: { ru: 'лук-порей', uk: 'цибуля-порей', en: 'leek', fr: 'poireau', ar: 'كراث', tn: 'بورو', ps: 'كراث', es: 'puerro' } },
+        { id: 65, de: 'Mais', art: 'der', cat: 'gemuese', rule: 'der (m.) — кукуруза мужского рода.', tr: { ru: 'кукуруза', uk: 'кукурудза', en: 'corn', fr: 'maïs', ar: 'ذرة', tn: 'سبول / ذرة', ps: 'ذرة', es: 'maíz' } },
+        { id: 66, de: 'Knoblauch', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -lauch всегда der.', tr: { ru: 'чеснок', uk: 'часник', en: 'garlic', fr: 'ail', ar: 'ثوم', tn: 'ثوم', ps: 'توم', es: 'ajo' } },
+        { id: 67, de: 'Fenchel', art: 'der', cat: 'gemuese', rule: 'der (m.) — фенхель мужского рода.', tr: { ru: 'фенхель', uk: 'фенхель', en: 'fennel', fr: 'fenouil', ar: 'شمر', tn: 'بسباس', ps: 'شومر', es: 'hinojo' } },
+        { id: 68, de: 'Kürbis', art: 'der', cat: 'gemuese', rule: 'der (m.) — исключение среди овощей: der Kürbis.', tr: { ru: 'тыква', uk: 'гарбуз', en: 'pumpkin', fr: 'citrouille', ar: 'يقطين / قرع', tn: 'قرع أحمر', ps: 'قرع / يقطين', es: 'calabaza' } },
+        { id: 69, de: 'Rosenkohl', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -kohl всегда der.', tr: { ru: 'брюссельская капуста', uk: 'брюссельська капуста', en: 'Brussels sprouts', fr: 'choux de Bruxelles', ar: 'كرنب بروكسل', tn: 'كرنب صغير', ps: 'ملفوف صغير', es: 'coles de Bruselas' } },
+        { id: 70, de: 'Spinat', art: 'der', cat: 'gemuese', cognate: true, rule: 'der (m.) — шпинат мужского рода.', tr: { ru: 'шпинат', uk: 'шпинат', en: 'spinach', fr: 'épinards', ar: 'سبانخ', tn: 'سبناخ', ps: 'سبانخ', es: 'espinacas' } },
+        { id: 71, de: 'Mangold', art: 'der', cat: 'gemuese', rule: 'der (m.) — мангольд мужского рода.', tr: { ru: 'мангольд', uk: 'мангольд', en: 'Swiss chard', fr: 'blette', ar: 'سلق', tn: 'سلق', ps: 'سلق', es: 'acelga' } },
+        { id: 72, de: 'Sellerie', art: 'der', cat: 'gemuese', rule: 'der (m.) — сельдерей мужского рода.', tr: { ru: 'сельдерей', uk: 'селера', en: 'celery', fr: 'céleri', ar: 'كرفس', tn: 'كرافس', ps: 'كرفس', es: 'apio' } },
+        { id: 73, de: 'Weißkohl', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -kohl всегда der.', tr: { ru: 'белокочанная капуста', uk: 'білокачанна капуста', en: 'white cabbage', fr: 'chou blanc', ar: 'ملفوف أبيض', tn: 'كرنب أبيض', ps: 'ملفوف أبيض', es: 'repollo blanco' } },
+        { id: 74, de: 'Wirsing', art: 'der', cat: 'gemuese', rule: 'der (m.) — савойская капуста (der Wirsing).', tr: { ru: 'савойская капуста', uk: 'савойська капуста', en: 'savoy cabbage', fr: 'chou frisé', ar: 'ملفوف مجعد', tn: 'كرنب', ps: 'ملفوف', es: 'col de Milán' } },
+        { id: 75, de: 'Blumenkohl', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -kohl всегда der.', tr: { ru: 'цветная капуста', uk: 'цвітна капуста', en: 'cauliflower', fr: 'chou-fleur', ar: 'قرنبيط', tn: 'بروكلو أبيض / شوفلور', ps: 'زهرة', es: 'coliflor' } },
+        { id: 76, de: 'Chinakohl', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -kohl всегда der.', tr: { ru: 'пекинская капуста', uk: 'пекінська капуста', en: 'Chinese cabbage', fr: 'chou chinois', ar: 'ملفوف صيني', tn: 'كرنب صيني', ps: 'ملفوف صيني', es: 'col china' } },
+        { id: 77, de: 'Brokkoli', art: 'der', cat: 'gemuese', cognate: true, rule: 'der (m.) — брокколи мужского рода.', tr: { ru: 'брокколи', uk: 'броколі', en: 'broccoli', fr: 'brocoli', ar: 'بروكلي', tn: 'بروكلو أخضر', ps: 'بروكلي', es: 'brócoli' } },
+        { id: 78, de: 'Schnittlauch', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -lauch всегда der.', tr: { ru: 'зелёный лук', uk: 'зелена цибуля', en: 'chives', fr: 'ciboulette', ar: 'ثوم معمر / بصل أخضر', tn: 'بصل أخضر', ps: 'بصل أخضر', es: 'cebollino' } },
+        { id: 79, de: 'Dill', art: 'der', cat: 'gemuese', rule: 'der (m.) — укроп мужского рода (der Dill).', tr: { ru: 'укроп', uk: 'кріп', en: 'dill', fr: 'aneth', ar: 'شبت', tn: 'بسباس أخضر / شبت', ps: 'شبت / جرادة', es: 'eneldo' } },
+        { id: 80, de: 'Radieschen', art: 'das', cat: 'gemuese', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'редис', uk: 'редиска', en: 'radish', fr: 'radis', ar: 'فجل', tn: 'فجل', ps: 'فجل', es: 'rábano' } },
 
         // --- 3. OBST (36) ---
-        { id: 81, de: 'Pflaume', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Pflaume).', tr: { ru: 'слива', uk: 'слива', en: 'plum', fr: 'prune', ar: 'برقوق', tn: 'عوينة', ps: 'خوخ / برقوق' } },
-        { id: 82, de: 'Birne', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Birne).', tr: { ru: 'груша', uk: 'груша', en: 'pear', fr: 'poire', ar: 'كمثرى', tn: 'إنجاص', ps: 'إجاص' } },
-        { id: 83, de: 'Banane', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Banane).', tr: { ru: 'банан', uk: 'банан', en: 'banana', fr: 'banane', ar: 'موز', tn: 'بنان / موز', ps: 'موز' } },
-        { id: 84, de: 'Traube', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Traube).', tr: { ru: 'виноград', uk: 'виноград', en: 'grape', fr: 'raisin', ar: 'عنب', tn: 'عنب', ps: 'عنب' } },
-        { id: 85, de: 'Mango', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — экзотические фрукты женского рода.', tr: { ru: 'манго', uk: 'манго', en: 'mango', fr: 'mangue', ar: 'مانجو', tn: 'مانغو', ps: 'مانجا' } },
-        { id: 86, de: 'Papaya', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — папайя женского рода.', tr: { ru: 'папайя', uk: 'папая', en: 'papaya', fr: 'papaye', ar: 'بابايا', tn: 'بابايا', ps: 'بابايا' } },
-        { id: 87, de: 'Quitte', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Quitte).', tr: { ru: 'айва', uk: 'айва', en: 'quince', fr: 'coing', ar: 'سفرجل', tn: 'سفرجل', ps: 'سفرجل' } },
-        { id: 88, de: 'Orange', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Orange).', tr: { ru: 'апельсин', uk: 'апельсин', en: 'orange', fr: 'orange', ar: 'برتقال', tn: 'برقدان', ps: 'برتقال' } },
-        { id: 89, de: 'Mandarine', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Mandarine).', tr: { ru: 'мандарин', uk: 'мандарин', en: 'mandarin', fr: 'mandarine', ar: 'يوسفي', tn: 'مندرينة', ps: 'كلمنتينا / مندلينا' } },
-        { id: 90, de: 'Kiwi', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — киви женского рода (die Kiwi).', tr: { ru: 'киви', uk: 'ківі', en: 'kiwi', fr: 'kiwi', ar: 'كيوي', tn: 'كيوي', ps: 'كيوي' } },
-        { id: 91, de: 'Aprikose', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Aprikose).', tr: { ru: 'абрикос', uk: 'абрикос', en: 'apricot', fr: 'abricot', ar: 'مشمش', tn: 'مشماش', ps: 'مشمش' } },
-        { id: 92, de: 'Kaki', art: 'die', cat: 'obst', rule: 'die (f.) — хурма женского рода (die Kaki).', tr: { ru: 'хурма', uk: 'хурма', en: 'persimmon', fr: 'kaki', ar: 'كاكي', tn: 'كاكي', ps: 'كاكا' } },
-        { id: 93, de: 'Physalis', art: 'die', cat: 'obst', rule: 'die (f.) — физалис женского рода.', tr: { ru: 'физалис', uk: 'фізаліс', en: 'physalis', fr: 'physalis', ar: 'حرنكش', tn: 'حرنكش', ps: 'حرنكش' } },
-        { id: 94, de: 'Grapefruit', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — цитрусовые женского рода.', tr: { ru: 'грейпфрут', uk: 'грейпфрут', en: 'grapefruit', fr: 'pamplemousse', ar: 'جريب فروت', tn: 'بومبلموس', ps: 'بوملي / جريب فروت' } },
-        { id: 95, de: 'Zitrone', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Zitrone).', tr: { ru: 'лимон', uk: 'лимон', en: 'lemon', fr: 'citron', ar: 'ليمون', tn: 'قارص', ps: 'ليمون' } },
-        { id: 96, de: 'Limette', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Limette).', tr: { ru: 'лайм', uk: 'лайм', en: 'lime', fr: 'citron vert', ar: 'ليمون أخضر', tn: 'قارص أخضر', ps: 'ليمون أخضر' } },
-        { id: 97, de: 'Kirsche', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Kirsche).', tr: { ru: 'вишня / черешня', uk: 'вишня / черешня', en: 'cherry', fr: 'cerise', ar: 'كرز', tn: 'حبّ الملوك', ps: 'كرز' } },
-        { id: 98, de: 'Erdbeere', art: 'die', cat: 'obst', rule: 'die (f.) — все ягоды на -beere женского рода.', tr: { ru: 'клубника', uk: 'полуниця', en: 'strawberry', fr: 'fraise', ar: 'فراولة', tn: 'فراز', ps: 'فراولة' } },
-        { id: 99, de: 'Himbeere', art: 'die', cat: 'obst', rule: 'die (f.) — все ягоды на -beere женского рода.', tr: { ru: 'малина', uk: 'малина', en: 'raspberry', fr: 'framboise', ar: 'توت العليق', tn: 'فرامبواز', ps: 'توت أحمر' } },
-        { id: 100, de: 'Heidelbeere', art: 'die', cat: 'obst', rule: 'die (f.) — все ягоды на -beere женского рода.', tr: { ru: 'черника / голубика', uk: 'чорниця / лохина', en: 'blueberry', fr: 'myrtille', ar: 'توت أزرق', tn: 'توت أزرق', ps: 'توت أزرق' } },
-        { id: 101, de: 'Johannisbeere', art: 'die', cat: 'obst', rule: 'die (f.) — все ягоды на -beere женского рода.', tr: { ru: 'смородина', uk: 'смородина', en: 'currant', fr: 'groseille', ar: 'كشمش', tn: 'كشمش', ps: 'كشمش' } },
-        { id: 102, de: 'Walnuss', art: 'die', cat: 'obst', rule: 'die (f.) — все орехи на -nuss женского рода.', tr: { ru: 'грецкий орех', uk: 'волоський горіх', en: 'walnut', fr: 'noix', ar: 'جوز', tn: 'زوزة / جوز', ps: 'جوز / عين جمل' } },
-        { id: 103, de: 'Feige', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Feige).', tr: { ru: 'инжир', uk: 'інжир', en: 'fig', fr: 'figue', ar: 'تين', tn: 'كرموس', ps: 'تين' } },
-        { id: 104, de: 'Ananas', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — ананас женского рода (die Ananas).', tr: { ru: 'ананас', uk: 'ананас', en: 'pineapple', fr: 'ananas', ar: 'أناناس', tn: 'أناناس', ps: 'أناناس' } },
-        { id: 105, de: 'Avocado', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — авокадо женского рода (die Avocado).', tr: { ru: 'авокадо', uk: 'авокадо', en: 'avocado', fr: 'avocat', ar: 'أفوكادو', tn: 'أفوكا', ps: 'أفوكادو' } },
-        { id: 106, de: 'Honigmelone', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Honigmelone).', tr: { ru: 'дыня', uk: 'диня', en: 'honeydew melon', fr: 'melon', ar: 'شمام', tn: 'بطّيخ أصفر', ps: 'شمام' } },
-        { id: 107, de: 'Wassermelone', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Wassermelone).', tr: { ru: 'арбуз', uk: 'кавун', en: 'watermelon', fr: 'pastèque', ar: 'بطيخ', tn: 'دلّاع', ps: 'بطيخ' } },
-        { id: 108, de: 'Pistazie', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Pistazie).', tr: { ru: 'фисташка', uk: 'фісташка', en: 'pistachio', fr: 'pistache', ar: 'فستق حلبي', tn: 'فستق', ps: 'فستق حلبي' } },
-        { id: 109, de: 'Haselnuss', art: 'die', cat: 'obst', rule: 'die (f.) — все орехи на -nuss женского рода.', tr: { ru: 'фундук', uk: 'фундук', en: 'hazelnut', fr: 'noisette', ar: 'بندق', tn: 'بوفريوة', ps: 'بندق' } },
-        { id: 110, de: 'Mandel', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — миндаль женского рода (die Mandel).', tr: { ru: 'миндаль', uk: 'мигдаль', en: 'almond', fr: 'amande', ar: 'لوز', tn: 'لوز', ps: 'لوز' } },
-        { id: 111, de: 'Kastanie', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Kastanie).', tr: { ru: 'каштан', uk: 'каштан', en: 'chestnut', fr: 'châtaigne', ar: 'كستناء', tn: 'قسطل', ps: 'كستناء' } },
-        { id: 112, de: 'Erdnuss', art: 'die', cat: 'obst', rule: 'die (f.) — все орехи на -nuss женского рода.', tr: { ru: 'арахис', uk: 'арахіс', en: 'peanut', fr: 'cacahuète', ar: 'فول سوداني', tn: 'كاكاوية', ps: 'فستق سوداني' } },
-        { id: 113, de: 'Kokosnuss', art: 'die', cat: 'obst', rule: 'die (f.) — все орехи на -nuss женского рода.', tr: { ru: 'кокос', uk: 'кокос', en: 'coconut', fr: 'noix de coco', ar: 'جوز الهند', tn: 'نوادكوكو', ps: 'جوز هند' } },
-        { id: 114, de: 'Apfel', art: 'der', cat: 'obst', rule: 'der (m.) — исключение среди фруктов: der Apfel.', tr: { ru: 'яблоко', uk: 'яблуко', en: 'apple', fr: 'pomme', ar: 'تفاح', tn: 'تفّاح', ps: 'تفاح' } },
-        { id: 115, de: 'Granatapfel', art: 'der', cat: 'obst', rule: 'der (m.) — от der Apfel -> der Granatapfel.', tr: { ru: 'гранат', uk: 'гранат', en: 'pomegranate', fr: 'grenade', ar: 'رمان', tn: 'رمّان', ps: 'رمان' } },
-        { id: 116, de: 'Pfirsich', art: 'der', cat: 'obst', rule: 'der (m.) — исключение среди фруктов: der Pfirsich.', tr: { ru: 'персик', uk: 'персик', en: 'peach', fr: 'pêche', ar: 'خوخ / دراق', tn: 'خوخ', ps: 'درّاق' } },
+        { id: 81, de: 'Pflaume', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Pflaume).', tr: { ru: 'слива', uk: 'слива', en: 'plum', fr: 'prune', ar: 'برقوق', tn: 'عوينة', ps: 'خوخ / برقوق', es: 'ciruela' } },
+        { id: 82, de: 'Birne', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Birne).', tr: { ru: 'груша', uk: 'груша', en: 'pear', fr: 'poire', ar: 'كمثرى', tn: 'إنجاص', ps: 'إجاص', es: 'pera' } },
+        { id: 83, de: 'Banane', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Banane).', tr: { ru: 'банан', uk: 'банан', en: 'banana', fr: 'banane', ar: 'موز', tn: 'بنان / موز', ps: 'موز', es: 'plátano' } },
+        { id: 84, de: 'Traube', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Traube).', tr: { ru: 'виноград', uk: 'виноград', en: 'grape', fr: 'raisin', ar: 'عنب', tn: 'عنب', ps: 'عنب', es: 'uva' } },
+        { id: 85, de: 'Mango', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — экзотические фрукты женского рода.', tr: { ru: 'манго', uk: 'манго', en: 'mango', fr: 'mangue', ar: 'مانجو', tn: 'مانغو', ps: 'مانجا', es: 'mango' } },
+        { id: 86, de: 'Papaya', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — папайя женского рода.', tr: { ru: 'папайя', uk: 'папая', en: 'papaya', fr: 'papaye', ar: 'بابايا', tn: 'بابايا', ps: 'بابايا', es: 'papaya' } },
+        { id: 87, de: 'Quitte', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Quitte).', tr: { ru: 'айва', uk: 'айва', en: 'quince', fr: 'coing', ar: 'سفرجل', tn: 'سفرجل', ps: 'سفرجل', es: 'membrillo' } },
+        { id: 88, de: 'Orange', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Orange).', tr: { ru: 'апельсин', uk: 'апельсин', en: 'orange', fr: 'orange', ar: 'برتقال', tn: 'برقدان', ps: 'برتقال', es: 'naranja' } },
+        { id: 89, de: 'Mandarine', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Mandarine).', tr: { ru: 'мандарин', uk: 'мандарин', en: 'mandarin', fr: 'mandarine', ar: 'يوسفي', tn: 'مندرينة', ps: 'كلمنتينا / مندلينا', es: 'mandarina' } },
+        { id: 90, de: 'Kiwi', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — киви женского рода (die Kiwi).', tr: { ru: 'киви', uk: 'ківі', en: 'kiwi', fr: 'kiwi', ar: 'كيوي', tn: 'كيوي', ps: 'كيوي', es: 'kiwi' } },
+        { id: 91, de: 'Aprikose', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Aprikose).', tr: { ru: 'абрикос', uk: 'абрикос', en: 'apricot', fr: 'abricot', ar: 'مشمش', tn: 'مشماش', ps: 'مشمش', es: 'albaricoque' } },
+        { id: 92, de: 'Kaki', art: 'die', cat: 'obst', rule: 'die (f.) — хурма женского рода (die Kaki).', tr: { ru: 'хурма', uk: 'хурма', en: 'persimmon', fr: 'kaki', ar: 'كاكي', tn: 'كاكي', ps: 'كاكا', es: 'caqui' } },
+        { id: 93, de: 'Physalis', art: 'die', cat: 'obst', rule: 'die (f.) — физалис женского рода.', tr: { ru: 'физалис', uk: 'фізаліс', en: 'physalis', fr: 'physalis', ar: 'حرنكش', tn: 'حرنكش', ps: 'حرنكش', es: 'physalis' } },
+        { id: 94, de: 'Grapefruit', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — цитрусовые женского рода.', tr: { ru: 'грейпфрут', uk: 'грейпфрут', en: 'grapefruit', fr: 'pamplemousse', ar: 'جريب فروت', tn: 'بومبلموس', ps: 'بوملي / جريب فروت', es: 'pomelo' } },
+        { id: 95, de: 'Zitrone', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Zitrone).', tr: { ru: 'лимон', uk: 'лимон', en: 'lemon', fr: 'citron', ar: 'ليمون', tn: 'قارص', ps: 'ليمون', es: 'limón' } },
+        { id: 96, de: 'Limette', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Limette).', tr: { ru: 'лайм', uk: 'лайм', en: 'lime', fr: 'citron vert', ar: 'ليمون أخضر', tn: 'قارص أخضر', ps: 'ليمون أخضر', es: 'lima' } },
+        { id: 97, de: 'Kirsche', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Kirsche).', tr: { ru: 'вишня / черешня', uk: 'вишня / черешня', en: 'cherry', fr: 'cerise', ar: 'كرز', tn: 'حبّ الملوك', ps: 'كرز', es: 'cereza' } },
+        { id: 98, de: 'Erdbeere', art: 'die', cat: 'obst', rule: 'die (f.) — все ягоды на -beere женского рода.', tr: { ru: 'клубника', uk: 'полуниця', en: 'strawberry', fr: 'fraise', ar: 'فراولة', tn: 'فراز', ps: 'فراولة', es: 'fresa' } },
+        { id: 99, de: 'Himbeere', art: 'die', cat: 'obst', rule: 'die (f.) — все ягоды на -beere женского рода.', tr: { ru: 'малина', uk: 'малина', en: 'raspberry', fr: 'framboise', ar: 'توت العليق', tn: 'فرامبواز', ps: 'توت أحمر', es: 'frambuesa' } },
+        { id: 100, de: 'Heidelbeere', art: 'die', cat: 'obst', rule: 'die (f.) — все ягоды на -beere женского рода.', tr: { ru: 'черника / голубика', uk: 'чорниця / лохина', en: 'blueberry', fr: 'myrtille', ar: 'توت أزرق', tn: 'توت أزرق', ps: 'توت أزرق', es: 'arándano' } },
+        { id: 101, de: 'Johannisbeere', art: 'die', cat: 'obst', rule: 'die (f.) — все ягоды на -beere женского рода.', tr: { ru: 'смородина', uk: 'смородина', en: 'currant', fr: 'groseille', ar: 'كشمش', tn: 'كشمش', ps: 'كشمش', es: 'grosella' } },
+        { id: 102, de: 'Walnuss', art: 'die', cat: 'obst', rule: 'die (f.) — все орехи на -nuss женского рода.', tr: { ru: 'грецкий орех', uk: 'волоський горіх', en: 'walnut', fr: 'noix', ar: 'جوز', tn: 'زوزة / جوز', ps: 'جوز / عين جمل', es: 'nuez' } },
+        { id: 103, de: 'Feige', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Feige).', tr: { ru: 'инжир', uk: 'інжир', en: 'fig', fr: 'figue', ar: 'تين', tn: 'كرموس', ps: 'تين', es: 'higo' } },
+        { id: 104, de: 'Ananas', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — ананас женского рода (die Ananas).', tr: { ru: 'ананас', uk: 'ананас', en: 'pineapple', fr: 'ananas', ar: 'أناناس', tn: 'أناناس', ps: 'أناناس', es: 'piña' } },
+        { id: 105, de: 'Avocado', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — авокадо женского рода (die Avocado).', tr: { ru: 'авокадо', uk: 'авокадо', en: 'avocado', fr: 'avocat', ar: 'أفوكادو', tn: 'أفوكا', ps: 'أفوكادو', es: 'aguacate' } },
+        { id: 106, de: 'Honigmelone', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Honigmelone).', tr: { ru: 'дыня', uk: 'диня', en: 'honeydew melon', fr: 'melon', ar: 'شمام', tn: 'بطّيخ أصفر', ps: 'شمام', es: 'melón' } },
+        { id: 107, de: 'Wassermelone', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Wassermelone).', tr: { ru: 'арбуз', uk: 'кавун', en: 'watermelon', fr: 'pastèque', ar: 'بطيخ', tn: 'دلّاع', ps: 'بطيخ', es: 'sandía' } },
+        { id: 108, de: 'Pistazie', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Pistazie).', tr: { ru: 'фисташка', uk: 'фісташка', en: 'pistachio', fr: 'pistache', ar: 'فستق حلبي', tn: 'فستق', ps: 'فستق حلبي', es: 'pistacho' } },
+        { id: 109, de: 'Haselnuss', art: 'die', cat: 'obst', rule: 'die (f.) — все орехи на -nuss женского рода.', tr: { ru: 'фундук', uk: 'фундук', en: 'hazelnut', fr: 'noisette', ar: 'بندق', tn: 'بوفريوة', ps: 'بندق', es: 'avellana' } },
+        { id: 110, de: 'Mandel', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — миндаль женского рода (die Mandel).', tr: { ru: 'миндаль', uk: 'мигдаль', en: 'almond', fr: 'amande', ar: 'لوز', tn: 'لوز', ps: 'لوز', es: 'almendra' } },
+        { id: 111, de: 'Kastanie', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Kastanie).', tr: { ru: 'каштан', uk: 'каштан', en: 'chestnut', fr: 'châtaigne', ar: 'كستناء', tn: 'قسطل', ps: 'كستناء', es: 'castaña' } },
+        { id: 112, de: 'Erdnuss', art: 'die', cat: 'obst', rule: 'die (f.) — все орехи на -nuss женского рода.', tr: { ru: 'арахис', uk: 'арахіс', en: 'peanut', fr: 'cacahuète', ar: 'فول سوداني', tn: 'كاكاوية', ps: 'فستق سوداني', es: 'cacahuete' } },
+        { id: 113, de: 'Kokosnuss', art: 'die', cat: 'obst', rule: 'die (f.) — все орехи на -nuss женского рода.', tr: { ru: 'кокос', uk: 'кокос', en: 'coconut', fr: 'noix de coco', ar: 'جوز الهند', tn: 'نوادكوكو', ps: 'جوز هند', es: 'coco' } },
+        { id: 114, de: 'Apfel', art: 'der', cat: 'obst', rule: 'der (m.) — исключение среди фруктов: der Apfel.', tr: { ru: 'яблоко', uk: 'яблуко', en: 'apple', fr: 'pomme', ar: 'تفاح', tn: 'تفّاح', ps: 'تفاح', es: 'manzana' } },
+        { id: 115, de: 'Granatapfel', art: 'der', cat: 'obst', rule: 'der (m.) — от der Apfel -> der Granatapfel.', tr: { ru: 'гранат', uk: 'гранат', en: 'pomegranate', fr: 'grenade', ar: 'رمان', tn: 'رمّان', ps: 'رمان', es: 'granada' } },
+        { id: 116, de: 'Pfirsich', art: 'der', cat: 'obst', rule: 'der (m.) — исключение среди фруктов: der Pfirsich.', tr: { ru: 'персик', uk: 'персик', en: 'peach', fr: 'pêche', ar: 'خوخ / دراق', tn: 'خوخ', ps: 'درّاق', es: 'melocotón' } },
 
         // --- 4. LEBENSMITTEL & KÜHLSCHRANK (53) ---
-        { id: 117, de: 'Fleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — мясо среднего рода (das Fleisch).', tr: { ru: 'мясо', uk: 'м’ясо', en: 'meat', fr: 'viande', ar: 'لحم', tn: 'لحم', ps: 'لحمة' } },
-        { id: 118, de: 'Wurst', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — колбаса женского рода (die Wurst).', tr: { ru: 'колбаса / сосиска', uk: 'ковбаса', en: 'sausage', fr: 'saucisse', ar: 'سجق / نقانق', tn: 'مرقاز / سلامي', ps: 'سجق / مرتديلا' } },
-        { id: 119, de: 'Würstchen', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'сосиска', uk: 'сосиска', en: 'small sausage / frankfurter', fr: 'saucisse', ar: 'نقانق صغيرة', tn: 'نقانق', ps: 'نقانق' } },
-        { id: 120, de: 'Hackfleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Fleisch -> das Hackfleisch.', tr: { ru: 'фарш', uk: 'фарш', en: 'minced meat', fr: 'viande hachée', ar: 'لحم مفروم', tn: 'لحم مفروم', ps: 'لحمة مفرومة' } },
-        { id: 121, de: 'Hähnchen', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'курица', uk: 'курка', en: 'chicken', fr: 'poulet', ar: 'دجاج', tn: 'دجاج', ps: 'دجاج' } },
-        { id: 122, de: 'Rindfleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Fleisch -> das Rindfleisch.', tr: { ru: 'говядина', uk: 'яловичина', en: 'beef', fr: 'bœuf', ar: 'لحم بقري', tn: 'لحم بقري', ps: 'لحمة عجل / بقري' } },
-        { id: 123, de: 'Kalbfleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Fleisch -> das Kalbfleisch.', tr: { ru: 'телятина', uk: 'телятина', en: 'veal', fr: 'veau', ar: 'لحم عجل', tn: 'لحم علوش / عجل', ps: 'لحمة عجل' } },
-        { id: 124, de: 'Pute', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Pute).', tr: { ru: 'индейка', uk: 'індичка', en: 'turkey', fr: 'dinde', ar: 'ديك رومي', tn: 'داند / ديك رومي', ps: 'حبش / ديك رومي' } },
-        { id: 125, de: 'Lammfleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Fleisch -> das Lammfleisch.', tr: { ru: 'баранина', uk: 'баранина', en: 'lamb', fr: 'agneau', ar: 'لحم ضأن', tn: 'لحم علوش', ps: 'لحمة خروف' } },
-        { id: 126, de: 'Milch', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — молоко женского рода (die Milch).', tr: { ru: 'молоко', uk: 'молоко', en: 'milk', fr: 'lait', ar: 'حليب', tn: 'حليب', ps: 'حليب' } },
-        { id: 127, de: 'Käse', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — исключение на -e: сыр — der Käse.', tr: { ru: 'сыр', uk: 'сир', en: 'cheese', fr: 'fromage', ar: 'جبن', tn: 'جبن', ps: 'جبنة' } },
-        { id: 128, de: 'Zucker', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — сахар мужского рода (der Zucker).', tr: { ru: 'сахар', uk: 'цукор', en: 'sugar', fr: 'sucre', ar: 'سكر', tn: 'سكّر', ps: 'سكّر' } },
-        { id: 129, de: 'Wein', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — напитки и алкоголь (кроме пива) — der.', tr: { ru: 'вино', uk: 'вино', en: 'wine', fr: 'vin', ar: 'نبيذ', tn: 'شراب / نبيذ', ps: 'نبيذ' } },
-        { id: 130, de: 'Kaffee', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — кофе мужского рода (der Kaffee).', tr: { ru: 'кофе', uk: 'кава', en: 'coffee', fr: 'café', ar: 'قهوة', tn: 'قهوة', ps: 'قهوة' } },
-        { id: 131, de: 'Tee', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — чай мужского рода (der Tee).', tr: { ru: 'чай', uk: 'чай', en: 'tea', fr: 'thé', ar: 'شاي', tn: 'تاي', ps: 'شاي' } },
-        { id: 132, de: 'Saft', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — сок мужского рода (der Saft).', tr: { ru: 'сок', uk: 'сік', en: 'juice', fr: 'jus', ar: 'عصير', tn: 'عصير / جو', ps: 'عصير' } },
-        { id: 133, de: 'Kuchen', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — пирог / кекс (der Kuchen).', tr: { ru: 'пирог / кекс', uk: 'пиріг / кекс', en: 'cake', fr: 'gâteau', ar: 'كعكة', tn: 'قاطو', ps: 'كيكة' } },
-        { id: 134, de: 'Fisch', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — рыба мужского рода (der Fisch).', tr: { ru: 'рыба', uk: 'риба', en: 'fish', fr: 'poisson', ar: 'سمك', tn: 'حوت', ps: 'سمك' } },
-        { id: 135, de: 'Reis', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — рис мужского рода (der Reis).', tr: { ru: 'рис', uk: 'рис', en: 'rice', fr: 'riz', ar: 'أرز', tn: 'روز', ps: 'رز' } },
-        { id: 136, de: 'Joghurt', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — йогурт (der Joghurt).', tr: { ru: 'йогурт', uk: 'йогурт', en: 'yogurt', fr: 'yaourt', ar: 'زبادي', tn: 'ياغورت', ps: 'لبن / زبادي' } },
-        { id: 137, de: 'Liter', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — единица объёма (der Liter).', tr: { ru: 'литр', uk: 'літр', en: 'liter', fr: 'litre', ar: 'لتر', tn: 'إيترا / لتر', ps: 'لتر' } },
-        { id: 138, de: 'Kasten', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — ящик напитков (der Kasten).', tr: { ru: 'ящик (напитков)', uk: 'ящик (напоїв)', en: 'crate / box', fr: 'caisse / casier', ar: 'صندوق مشروبات', tn: 'صندوق', ps: 'صندوق' } },
-        { id: 139, de: 'Becher', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — окончание -er (der Becher).', tr: { ru: 'стаканчик / баночка', uk: 'стаканчик / баночка', en: 'cup / tub', fr: 'gobelet / pot', ar: 'كوب / علبة', tn: 'حكّة / كاس', ps: 'كاسة / علبة' } },
-        { id: 140, de: 'Preis', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — цена мужского рода (der Preis).', tr: { ru: 'цена', uk: 'ціна', en: 'price', fr: 'prix', ar: 'سعر', tn: 'سوم', ps: 'سعر' } },
-        { id: 141, de: 'Supermarkt', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — от der Markt.', tr: { ru: 'супермаркет', uk: 'супермаркет', en: 'supermarket', fr: 'supermarché', ar: 'سوبر ماركت', tn: 'سوبيرمارشي / مغازة', ps: 'سوبرماركت' } },
-        { id: 142, de: 'Euro', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — валюта (der Euro).', tr: { ru: 'евро', uk: 'євро', en: 'euro', fr: 'euro', ar: 'يورو', tn: 'أورو', ps: 'يورو' } },
-        { id: 143, de: 'Cent', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — монета (der Cent).', tr: { ru: 'цент', uk: 'цент', en: 'cent', fr: 'centime', ar: 'سنت', tn: 'سنتيم', ps: 'سنت' } },
-        { id: 144, de: 'Butter', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — масло женского рода (die Butter).', tr: { ru: 'сливочное масло', uk: 'вершкове масло', en: 'butter', fr: 'beurre', ar: 'زبدة', tn: 'زبدة', ps: 'زبدة' } },
-        { id: 145, de: 'Sahne', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Sahne).', tr: { ru: 'сливки', uk: 'вершки', en: 'cream', fr: 'crème', ar: 'قشطة / كريمة', tn: 'كريم فريش', ps: 'كريمة / قشطة' } },
-        { id: 146, de: 'Schokolade', art: 'die', cat: 'lebensmittel', cognate: true, rule: 'die (f.) — окончание -e (die Schokolade).', tr: { ru: 'шоколад', uk: 'шоколад', en: 'chocolate', fr: 'chocolat', ar: 'شوكولاتة', tn: 'شوكلاتة', ps: 'شوكولاتة' } },
-        { id: 147, de: 'Torte', art: 'die', cat: 'lebensmittel', cognate: true, rule: 'die (f.) — окончание -e (die Torte).', tr: { ru: 'торт', uk: 'торт', en: 'layer cake / tart', fr: 'tarte / gâteau', ar: 'تورتة', tn: 'تارت / قاطو', ps: 'تورتة / جاتوه' } },
-        { id: 148, de: 'Scheibe', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Scheibe).', tr: { ru: 'ломтик / кусочек', uk: 'скибочка', en: 'slice', fr: 'tranche', ar: 'شريحة', tn: 'طرونش / شريحة', ps: 'شرحة' } },
-        { id: 149, de: 'Dose', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Dose).', tr: { ru: 'жестяная банка / коробка', uk: 'бляшанка / коробка', en: 'can / tin / box', fr: 'boîte / canette', ar: 'علبة معدنية', tn: 'حكّة', ps: 'علبة' } },
-        { id: 150, de: 'Packung', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — суффикс -ung всегда женского рода.', tr: { ru: 'упаковка / пачка', uk: 'упаковка / пачка', en: 'pack / package', fr: 'paquet', ar: 'عبوة / علبة', tn: 'باكو', ps: 'باكيت / علبة' } },
-        { id: 151, de: 'Kiste', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Kiste).', tr: { ru: 'ящик / коробка', uk: 'ящик / коробка', en: 'crate / box', fr: 'caisse', ar: 'صندوق', tn: 'صندوق', ps: 'صندوق' } },
-        { id: 152, de: 'Bäckerei', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — суффикс -ei всегда женского рода.', tr: { ru: 'пекарня / булочная', uk: 'пекарня', en: 'bakery', fr: 'boulangerie', ar: 'مخبز', tn: 'كوشة / مخبزة', ps: 'مخبز' } },
-        { id: 153, de: 'Obst', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — собирательное «фрукты» — das Obst.', tr: { ru: 'фрукты', uk: 'фрукти', en: 'fruit', fr: 'fruits', ar: 'فواكه', tn: 'غلّة', ps: 'فواكه' } },
-        { id: 154, de: 'Gemüse', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — приставка Ge- часто средний род.', tr: { ru: 'овощи', uk: 'овочі', en: 'vegetables', fr: 'légumes', ar: 'خضروات', tn: 'خضرة', ps: 'خضرة' } },
-        { id: 155, de: 'Salz', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — соль среднего рода (das Salz).', tr: { ru: 'соль', uk: 'сіль', en: 'salt', fr: 'sel', ar: 'ملح', tn: 'ملح', ps: 'ملح' } },
-        { id: 156, de: 'Wasser', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — вода среднего рода (das Wasser).', tr: { ru: 'вода', uk: 'вода', en: 'water', fr: 'eau', ar: 'ماء', tn: 'ماء', ps: 'ميّ' } },
-        { id: 157, de: 'Bier', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — пиво среднего рода (das Bier).', tr: { ru: 'пиво', uk: 'пиво', en: 'beer', fr: 'bière', ar: 'بيرة', tn: 'بيرة', ps: 'بيرة' } },
-        { id: 158, de: 'Mehl', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — мука среднего рода (das Mehl).', tr: { ru: 'мука', uk: 'борошно', en: 'flour', fr: 'farine', ar: 'دقيق / طحين', tn: 'فرينة', ps: 'طحين' } },
-        { id: 159, de: 'Ei', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — яйцо среднего рода (das Ei).', tr: { ru: 'яйцо', uk: 'яйце', en: 'egg', fr: 'œuf', ar: 'بيضة', tn: 'عظمة', ps: 'بيضة' } },
-        { id: 160, de: 'Brot', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — хлеб среднего рода (das Brot).', tr: { ru: 'хлеб', uk: 'хліб', en: 'bread', fr: 'pain', ar: 'خبز', tn: 'خبز', ps: 'خبز' } },
-        { id: 161, de: 'Brötchen', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'булочка', uk: 'булочка', en: 'bread roll', fr: 'petit pain', ar: 'خبز صغير', tn: 'خبيزة', ps: 'خبزة صغيرة' } },
-        { id: 162, de: 'Kilogramm', art: 'das', cat: 'lebensmittel', cognate: true, rule: 'das (n.) — меры веса (das Kilogramm).', tr: { ru: 'килограмм', uk: 'кілограм', en: 'kilogram', fr: 'kilogramme', ar: 'كيلوغرام', tn: 'كيلو', ps: 'كيلو' } },
-        { id: 163, de: 'Gramm', art: 'das', cat: 'lebensmittel', cognate: true, rule: 'das (n.) — меры веса (das Gramm).', tr: { ru: 'грамм', uk: 'грам', en: 'gram', fr: 'gramme', ar: 'غرام', tn: 'غرام', ps: 'غرام' } },
-        { id: 164, de: 'Pfund', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — фунт 500 г (das Pfund).', tr: { ru: 'фунт (500 г)', uk: 'фунт (500 г)', en: 'pound (500g)', fr: 'livre (500g)', ar: 'رطل (500 غ)', tn: 'رطل', ps: 'رطل' } },
-        { id: 165, de: 'Stück', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — штука / кусок (das Stück).', tr: { ru: 'штука / кусок', uk: 'штука / шматок', en: 'piece', fr: 'morceau / pièce', ar: 'قطعة / حبة', tn: 'طريف / كعبة', ps: 'حبة / قطعة' } },
-        { id: 166, de: 'Glas', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — стакан / банка (das Glas).', tr: { ru: 'стакан / стеклянная банка', uk: 'склянка / скляна банка', en: 'glass / jar', fr: 'verre / bocal', ar: 'كأس / مرطبان', tn: 'كاس / دبّوزة بلّار', ps: 'كاسة / مرطبان' } },
-        { id: 167, de: 'Sonderangebot', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Angebot.', tr: { ru: 'акция / спецпредложение', uk: 'акція / спецпропозиція', en: 'special offer / sale', fr: 'offre spéciale / promo', ar: 'عرض خاص / تخفيض', tn: 'برومو / عرض خاص', ps: 'عرض خاص / تنزيلات' } },
-        { id: 168, de: 'Geld', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — деньги среднего рода (das Geld).', tr: { ru: 'деньги', uk: 'гроші', en: 'money', fr: 'argent', ar: 'نقود / مال', tn: 'فلوس', ps: 'مصاري' } },
-        { id: 169, de: 'Lebensmittel', art: 'die', cat: 'lebensmittel', rule: 'die (Pl.) — обычно мн. ч. (die Lebensmittel).', tr: { ru: 'продукты питания', uk: 'продукти харчування', en: 'groceries / food', fr: 'produits alimentaires', ar: 'مواد غذائية', tn: 'قضية / ماكلة', ps: 'مواد غذائية / أغراض' } },
+        { id: 117, de: 'Fleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — мясо среднего рода (das Fleisch).', tr: { ru: 'мясо', uk: 'м’ясо', en: 'meat', fr: 'viande', ar: 'لحم', tn: 'لحم', ps: 'لحمة', es: 'carne' } },
+        { id: 118, de: 'Wurst', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — колбаса женского рода (die Wurst).', tr: { ru: 'колбаса / сосиска', uk: 'ковбаса', en: 'sausage', fr: 'saucisse', ar: 'سجق / نقانق', tn: 'مرقاز / سلامي', ps: 'سجق / مرتديلا', es: 'embutido / salchicha' } },
+        { id: 119, de: 'Würstchen', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'сосиска', uk: 'сосиска', en: 'small sausage / frankfurter', fr: 'saucisse', ar: 'نقانق صغيرة', tn: 'نقانق', ps: 'نقانق', es: 'salchicha' } },
+        { id: 120, de: 'Hackfleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Fleisch -> das Hackfleisch.', tr: { ru: 'фарш', uk: 'фарш', en: 'minced meat', fr: 'viande hachée', ar: 'لحم مفروم', tn: 'لحم مفروم', ps: 'لحمة مفرومة', es: 'carne picada' } },
+        { id: 121, de: 'Hähnchen', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'курица', uk: 'курка', en: 'chicken', fr: 'poulet', ar: 'دجاج', tn: 'دجاج', ps: 'دجاج', es: 'pollo' } },
+        { id: 122, de: 'Rindfleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Fleisch -> das Rindfleisch.', tr: { ru: 'говядина', uk: 'яловичина', en: 'beef', fr: 'bœuf', ar: 'لحم بقري', tn: 'لحم بقري', ps: 'لحمة عجل / بقري', es: 'carne de vaca' } },
+        { id: 123, de: 'Kalbfleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Fleisch -> das Kalbfleisch.', tr: { ru: 'телятина', uk: 'телятина', en: 'veal', fr: 'veau', ar: 'لحم عجل', tn: 'لحم علوش / عجل', ps: 'لحمة عجل', es: 'ternera' } },
+        { id: 124, de: 'Pute', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Pute).', tr: { ru: 'индейка', uk: 'індичка', en: 'turkey', fr: 'dinde', ar: 'ديك رومي', tn: 'داند / ديك رومي', ps: 'حبش / ديك رومي', es: 'pavo' } },
+        { id: 125, de: 'Lammfleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Fleisch -> das Lammfleisch.', tr: { ru: 'баранина', uk: 'баранина', en: 'lamb', fr: 'agneau', ar: 'لحم ضأن', tn: 'لحم علوش', ps: 'لحمة خروف', es: 'cordero' } },
+        { id: 126, de: 'Milch', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — молоко женского рода (die Milch).', tr: { ru: 'молоко', uk: 'молоко', en: 'milk', fr: 'lait', ar: 'حليب', tn: 'حليب', ps: 'حليب', es: 'leche' } },
+        { id: 127, de: 'Käse', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — исключение на -e: сыр — der Käse.', tr: { ru: 'сыр', uk: 'сир', en: 'cheese', fr: 'fromage', ar: 'جبن', tn: 'جبن', ps: 'جبنة', es: 'queso' } },
+        { id: 128, de: 'Zucker', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — сахар мужского рода (der Zucker).', tr: { ru: 'сахар', uk: 'цукор', en: 'sugar', fr: 'sucre', ar: 'سكر', tn: 'سكّر', ps: 'سكّر', es: 'azúcar' } },
+        { id: 129, de: 'Wein', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — напитки и алкоголь (кроме пива) — der.', tr: { ru: 'вино', uk: 'вино', en: 'wine', fr: 'vin', ar: 'نبيذ', tn: 'شراب / نبيذ', ps: 'نبيذ', es: 'vino' } },
+        { id: 130, de: 'Kaffee', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — кофе мужского рода (der Kaffee).', tr: { ru: 'кофе', uk: 'кава', en: 'coffee', fr: 'café', ar: 'قهوة', tn: 'قهوة', ps: 'قهوة', es: 'café' } },
+        { id: 131, de: 'Tee', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — чай мужского рода (der Tee).', tr: { ru: 'чай', uk: 'чай', en: 'tea', fr: 'thé', ar: 'شاي', tn: 'تاي', ps: 'شاي', es: 'té' } },
+        { id: 132, de: 'Saft', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — сок мужского рода (der Saft).', tr: { ru: 'сок', uk: 'сік', en: 'juice', fr: 'jus', ar: 'عصير', tn: 'عصير / جو', ps: 'عصير', es: 'zumo' } },
+        { id: 133, de: 'Kuchen', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — пирог / кекс (der Kuchen).', tr: { ru: 'пирог / кекс', uk: 'пиріг / кекс', en: 'cake', fr: 'gâteau', ar: 'كعكة', tn: 'قاطو', ps: 'كيكة', es: 'pastel / bizcocho' } },
+        { id: 134, de: 'Fisch', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — рыба мужского рода (der Fisch).', tr: { ru: 'рыба', uk: 'риба', en: 'fish', fr: 'poisson', ar: 'سمك', tn: 'حوت', ps: 'سمك', es: 'pescado' } },
+        { id: 135, de: 'Reis', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — рис мужского рода (der Reis).', tr: { ru: 'рис', uk: 'рис', en: 'rice', fr: 'riz', ar: 'أرز', tn: 'روز', ps: 'رز', es: 'arroz' } },
+        { id: 136, de: 'Joghurt', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — йогурт (der Joghurt).', tr: { ru: 'йогурт', uk: 'йогурт', en: 'yogurt', fr: 'yaourt', ar: 'زبادي', tn: 'ياغورت', ps: 'لبن / زبادي', es: 'yogur' } },
+        { id: 137, de: 'Liter', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — единица объёма (der Liter).', tr: { ru: 'литр', uk: 'літр', en: 'liter', fr: 'litre', ar: 'لتر', tn: 'إيترا / لتر', ps: 'لتر', es: 'litro' } },
+        { id: 138, de: 'Kasten', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — ящик напитков (der Kasten).', tr: { ru: 'ящик (напитков)', uk: 'ящик (напоїв)', en: 'crate / box', fr: 'caisse / casier', ar: 'صندوق مشروبات', tn: 'صندوق', ps: 'صندوق', es: 'caja (de bebidas)' } },
+        { id: 139, de: 'Becher', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — окончание -er (der Becher).', tr: { ru: 'стаканчик / баночка', uk: 'стаканчик / баночка', en: 'cup / tub', fr: 'gobelet / pot', ar: 'كوب / علبة', tn: 'حكّة / كاس', ps: 'كاسة / علبة', es: 'vaso / tarrina' } },
+        { id: 140, de: 'Preis', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — цена мужского рода (der Preis).', tr: { ru: 'цена', uk: 'ціна', en: 'price', fr: 'prix', ar: 'سعر', tn: 'سوم', ps: 'سعر', es: 'precio' } },
+        { id: 141, de: 'Supermarkt', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — от der Markt.', tr: { ru: 'супермаркет', uk: 'супермаркет', en: 'supermarket', fr: 'supermarché', ar: 'سوبر ماركت', tn: 'سوبيرمارشي / مغازة', ps: 'سوبرماركت', es: 'supermercado' } },
+        { id: 142, de: 'Euro', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — валюта (der Euro).', tr: { ru: 'евро', uk: 'євро', en: 'euro', fr: 'euro', ar: 'يورو', tn: 'أورو', ps: 'يورو', es: 'euro' } },
+        { id: 143, de: 'Cent', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — монета (der Cent).', tr: { ru: 'цент', uk: 'цент', en: 'cent', fr: 'centime', ar: 'سنت', tn: 'سنتيم', ps: 'سنت', es: 'céntimo' } },
+        { id: 144, de: 'Butter', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — масло женского рода (die Butter).', tr: { ru: 'сливочное масло', uk: 'вершкове масло', en: 'butter', fr: 'beurre', ar: 'زبدة', tn: 'زبدة', ps: 'زبدة', es: 'mantequilla' } },
+        { id: 145, de: 'Sahne', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Sahne).', tr: { ru: 'сливки', uk: 'вершки', en: 'cream', fr: 'crème', ar: 'قشطة / كريمة', tn: 'كريم فريش', ps: 'كريمة / قشطة', es: 'nata' } },
+        { id: 146, de: 'Schokolade', art: 'die', cat: 'lebensmittel', cognate: true, rule: 'die (f.) — окончание -e (die Schokolade).', tr: { ru: 'шоколад', uk: 'шоколад', en: 'chocolate', fr: 'chocolat', ar: 'شوكولاتة', tn: 'شوكلاتة', ps: 'شوكولاتة', es: 'chocolate' } },
+        { id: 147, de: 'Torte', art: 'die', cat: 'lebensmittel', cognate: true, rule: 'die (f.) — окончание -e (die Torte).', tr: { ru: 'торт', uk: 'торт', en: 'layer cake / tart', fr: 'tarte / gâteau', ar: 'تورتة', tn: 'تارت / قاطو', ps: 'تورتة / جاتوه', es: 'tarta' } },
+        { id: 148, de: 'Scheibe', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Scheibe).', tr: { ru: 'ломтик / кусочек', uk: 'скибочка', en: 'slice', fr: 'tranche', ar: 'شريحة', tn: 'طرونش / شريحة', ps: 'شرحة', es: 'rebanada / loncha' } },
+        { id: 149, de: 'Dose', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Dose).', tr: { ru: 'жестяная банка / коробка', uk: 'бляшанка / коробка', en: 'can / tin / box', fr: 'boîte / canette', ar: 'علبة معدنية', tn: 'حكّة', ps: 'علبة', es: 'lata' } },
+        { id: 150, de: 'Packung', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — суффикс -ung всегда женского рода.', tr: { ru: 'упаковка / пачка', uk: 'упаковка / пачка', en: 'pack / package', fr: 'paquet', ar: 'عبوة / علبة', tn: 'باكو', ps: 'باكيت / علبة', es: 'paquete' } },
+        { id: 151, de: 'Kiste', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Kiste).', tr: { ru: 'ящик / коробка', uk: 'ящик / коробка', en: 'crate / box', fr: 'caisse', ar: 'صندوق', tn: 'صندوق', ps: 'صندوق', es: 'caja' } },
+        { id: 152, de: 'Bäckerei', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — суффикс -ei всегда женского рода.', tr: { ru: 'пекарня / булочная', uk: 'пекарня', en: 'bakery', fr: 'boulangerie', ar: 'مخبز', tn: 'كوشة / مخبزة', ps: 'مخبز', es: 'panadería' } },
+        { id: 153, de: 'Obst', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — собирательное «фрукты» — das Obst.', tr: { ru: 'фрукты', uk: 'фрукти', en: 'fruit', fr: 'fruits', ar: 'فواكه', tn: 'غلّة', ps: 'فواكه', es: 'fruta' } },
+        { id: 154, de: 'Gemüse', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — приставка Ge- часто средний род.', tr: { ru: 'овощи', uk: 'овочі', en: 'vegetables', fr: 'légumes', ar: 'خضروات', tn: 'خضرة', ps: 'خضرة', es: 'verdura' } },
+        { id: 155, de: 'Salz', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — соль среднего рода (das Salz).', tr: { ru: 'соль', uk: 'сіль', en: 'salt', fr: 'sel', ar: 'ملح', tn: 'ملح', ps: 'ملح', es: 'sal' } },
+        { id: 156, de: 'Wasser', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — вода среднего рода (das Wasser).', tr: { ru: 'вода', uk: 'вода', en: 'water', fr: 'eau', ar: 'ماء', tn: 'ماء', ps: 'ميّ', es: 'agua' } },
+        { id: 157, de: 'Bier', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — пиво среднего рода (das Bier).', tr: { ru: 'пиво', uk: 'пиво', en: 'beer', fr: 'bière', ar: 'بيرة', tn: 'بيرة', ps: 'بيرة', es: 'cerveza' } },
+        { id: 158, de: 'Mehl', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — мука среднего рода (das Mehl).', tr: { ru: 'мука', uk: 'борошно', en: 'flour', fr: 'farine', ar: 'دقيق / طحين', tn: 'فرينة', ps: 'طحين', es: 'harina' } },
+        { id: 159, de: 'Ei', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — яйцо среднего рода (das Ei).', tr: { ru: 'яйцо', uk: 'яйце', en: 'egg', fr: 'œuf', ar: 'بيضة', tn: 'عظمة', ps: 'بيضة', es: 'huevo' } },
+        { id: 160, de: 'Brot', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — хлеб среднего рода (das Brot).', tr: { ru: 'хлеб', uk: 'хліб', en: 'bread', fr: 'pain', ar: 'خبز', tn: 'خبز', ps: 'خبز', es: 'pan' } },
+        { id: 161, de: 'Brötchen', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'булочка', uk: 'булочка', en: 'bread roll', fr: 'petit pain', ar: 'خبز صغير', tn: 'خبيزة', ps: 'خبزة صغيرة', es: 'panecillo' } },
+        { id: 162, de: 'Kilogramm', art: 'das', cat: 'lebensmittel', cognate: true, rule: 'das (n.) — меры веса (das Kilogramm).', tr: { ru: 'килограмм', uk: 'кілограм', en: 'kilogram', fr: 'kilogramme', ar: 'كيلوغرام', tn: 'كيلو', ps: 'كيلو', es: 'kilogramo' } },
+        { id: 163, de: 'Gramm', art: 'das', cat: 'lebensmittel', cognate: true, rule: 'das (n.) — меры веса (das Gramm).', tr: { ru: 'грамм', uk: 'грам', en: 'gram', fr: 'gramme', ar: 'غرام', tn: 'غرام', ps: 'غرام', es: 'gramo' } },
+        { id: 164, de: 'Pfund', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — фунт 500 г (das Pfund).', tr: { ru: 'фунт (500 г)', uk: 'фунт (500 г)', en: 'pound (500g)', fr: 'livre (500g)', ar: 'رطل (500 غ)', tn: 'رطل', ps: 'رطل', es: 'medio kilo' } },
+        { id: 165, de: 'Stück', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — штука / кусок (das Stück).', tr: { ru: 'штука / кусок', uk: 'штука / шматок', en: 'piece', fr: 'morceau / pièce', ar: 'قطعة / حبة', tn: 'طريف / كعبة', ps: 'حبة / قطعة', es: 'trozo / pieza' } },
+        { id: 166, de: 'Glas', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — стакан / банка (das Glas).', tr: { ru: 'стакан / стеклянная банка', uk: 'склянка / скляна банка', en: 'glass / jar', fr: 'verre / bocal', ar: 'كأس / مرطبان', tn: 'كاس / دبّوزة بلّار', ps: 'كاسة / مرطبان', es: 'vaso / tarro' } },
+        { id: 167, de: 'Sonderangebot', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Angebot.', tr: { ru: 'акция / спецпредложение', uk: 'акція / спецпропозиція', en: 'special offer / sale', fr: 'offre spéciale / promo', ar: 'عرض خاص / تخفيض', tn: 'برومو / عرض خاص', ps: 'عرض خاص / تنزيلات', es: 'oferta especial' } },
+        { id: 168, de: 'Geld', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — деньги среднего рода (das Geld).', tr: { ru: 'деньги', uk: 'гроші', en: 'money', fr: 'argent', ar: 'نقود / مال', tn: 'فلوس', ps: 'مصاري', es: 'dinero' } },
+        { id: 169, de: 'Lebensmittel', art: 'die', cat: 'lebensmittel', rule: 'die (Pl.) — обычно мн. ч. (die Lebensmittel).', tr: { ru: 'продукты питания', uk: 'продукти харчування', en: 'groceries / food', fr: 'produits alimentaires', ar: 'مواد غذائية', tn: 'قضية / ماكلة', ps: 'مواد غذائية / أغراض', es: 'alimentos' } },
 
         // --- 5. ALLTAG & AUSDRÜCKE (9) ---
-        { id: 170, de: 'Seife', art: 'die', cat: 'alltag', rule: 'die (f.) — окончание -e (die Seife).', tr: { ru: 'мыло', uk: 'мило', en: 'soap', fr: 'savon', ar: 'صابون', tn: 'صابون', ps: 'صابون' } },
-        { id: 171, de: 'Schnee', art: 'der', cat: 'alltag', rule: 'der (m.) — осадки (der Schnee).', tr: { ru: 'снег', uk: 'сніг', en: 'snow', fr: 'neige', ar: 'ثلج', tn: 'ثلج', ps: 'تلج' } },
-        { id: 172, de: 'Schneeball', art: 'der', cat: 'alltag', rule: 'der (m.) — от der Ball (мяч / ком).', tr: { ru: 'снежок (ком снега)', uk: 'сніжка', en: 'snowball', fr: 'boule de neige', ar: 'كرة ثلج', tn: 'كورة ثلج', ps: 'كرة تلج' } },
-        { id: 173, de: 'Es schneit', art: 'phrase', cat: 'alltag', rule: 'Безличный глагол погоды: schneien.', tr: { ru: 'идёт снег', uk: 'іде сніг', en: 'it is snowing', fr: 'il neige', ar: 'إنها تثلج', tn: 'الدنيا تثلّج', ps: 'الدنيا بتتلج' } },
-        { id: 174, de: 'Es regnet', art: 'phrase', cat: 'alltag', rule: 'Безличный глагол погоды: regnen.', tr: { ru: 'идёт дождь', uk: 'іде дощ', en: 'it is raining', fr: 'il pleut', ar: 'إنها تمطر', tn: 'الدنيا تصبّ في المطر', ps: 'الدنيا بتشتّي' } },
-        { id: 175, de: 'Was möchtest du?', art: 'phrase', cat: 'alltag', rule: 'Вежливая форма möchte + глагол в конце.', tr: { ru: 'Чего бы ты хотел?', uk: 'Чого б ти хотів?', en: 'What would you like?', fr: 'Que voudrais-tu ?', ar: 'ماذا تود؟', tn: 'شنوّة تحبّ؟', ps: 'شو بتحب / بدك؟' } },
-        { id: 176, de: 'brauchen', art: 'phrase', cat: 'alltag', rule: 'Глагол «нуждаться» (+ Akkusativ).', tr: { ru: 'нуждаться / требоваться', uk: 'потребувати', en: 'to need', fr: 'avoir besoin de', ar: 'يحتاج', tn: 'يستحقّ / يحتاج', ps: 'يحتاج' } },
-        { id: 177, de: 'vielleicht', art: 'phrase', cat: 'alltag', rule: 'Наречие: может быть / возможно.', tr: { ru: 'может быть / возможно', uk: 'можливо / мабуть', en: 'maybe / perhaps', fr: 'peut-être', ar: 'ربما', tn: 'يمكّن', ps: 'يمكن' } },
-        { id: 178, de: 'Ich habe zwei Kinder.', art: 'phrase', cat: 'alltag', rule: 'Глагол (habe) всегда на 2-м месте.', tr: { ru: 'У меня двое детей.', uk: 'У мене двоє дітей.', en: 'I have two children.', fr: 'J’ai deux enfants.', ar: 'لديّ طفلان.', tn: 'عندي زوز صغار.', ps: 'عندي ولدين.' } }
+        { id: 170, de: 'Seife', art: 'die', cat: 'alltag', rule: 'die (f.) — окончание -e (die Seife).', tr: { ru: 'мыло', uk: 'мило', en: 'soap', fr: 'savon', ar: 'صابون', tn: 'صابون', ps: 'صابون', es: 'jabón' } },
+        { id: 171, de: 'Schnee', art: 'der', cat: 'alltag', rule: 'der (m.) — осадки (der Schnee).', tr: { ru: 'снег', uk: 'сніг', en: 'snow', fr: 'neige', ar: 'ثلج', tn: 'ثلج', ps: 'تلج', es: 'nieve' } },
+        { id: 172, de: 'Schneeball', art: 'der', cat: 'alltag', rule: 'der (m.) — от der Ball (мяч / ком).', tr: { ru: 'снежок (ком снега)', uk: 'сніжка', en: 'snowball', fr: 'boule de neige', ar: 'كرة ثلج', tn: 'كورة ثلج', ps: 'كرة تلج', es: 'bola de nieve' } },
+        { id: 173, de: 'Es schneit', art: 'phrase', cat: 'alltag', rule: 'Безличный глагол погоды: schneien.', tr: { ru: 'идёт снег', uk: 'іде сніг', en: 'it is snowing', fr: 'il neige', ar: 'إنها تثلج', tn: 'الدنيا تثلّج', ps: 'الدنيا بتتلج', es: 'Está nevando' } },
+        { id: 174, de: 'Es regnet', art: 'phrase', cat: 'alltag', rule: 'Безличный глагол погоды: regnen.', tr: { ru: 'идёт дождь', uk: 'іде дощ', en: 'it is raining', fr: 'il pleut', ar: 'إنها تمطر', tn: 'الدنيا تصبّ في المطر', ps: 'الدنيا بتشتّي', es: 'Está lloviendo' } },
+        { id: 175, de: 'Was möchtest du?', art: 'phrase', cat: 'alltag', rule: 'Вежливая форма möchte + глагол в конце.', tr: { ru: 'Чего бы ты хотел?', uk: 'Чого б ти хотів?', en: 'What would you like?', fr: 'Que voudrais-tu ?', ar: 'ماذا تود؟', tn: 'شنوّة تحبّ؟', ps: 'شو بتحب / بدك؟', es: '¿Qué te gustaría?' } },
+        { id: 176, de: 'brauchen', art: 'phrase', cat: 'alltag', rule: 'Глагол «нуждаться» (+ Akkusativ).', tr: { ru: 'нуждаться / требоваться', uk: 'потребувати', en: 'to need', fr: 'avoir besoin de', ar: 'يحتاج', tn: 'يستحقّ / يحتاج', ps: 'يحتاج', es: 'necesitar' } },
+        { id: 177, de: 'vielleicht', art: 'phrase', cat: 'alltag', rule: 'Наречие: может быть / возможно.', tr: { ru: 'может быть / возможно', uk: 'можливо / мабуть', en: 'maybe / perhaps', fr: 'peut-être', ar: 'ربما', tn: 'يمكّن', ps: 'يمكن', es: 'quizás / tal vez' } },
+        { id: 178, de: 'Ich habe zwei Kinder.', art: 'phrase', cat: 'alltag', rule: 'Глагол (habe) всегда на 2-м месте.', tr: { ru: 'У меня двое детей.', uk: 'У мене двоє дітей.', en: 'I have two children.', fr: 'J’ai deux enfants.', ar: 'لديّ طفلان.', tn: 'عندي زوز صغار.', ps: 'عندي ولدين.', es: 'Tengo dos hijos.' } }
       ];
 
       // === 4. CONTEXT QUEST SCENARIOS ===
@@ -845,7 +896,8 @@
             fr: '🥗 Prépare une salade de légumes',
             ar: '🥗 حضّر سلطة خضار طازجة',
             tn: '🥗 حضّر سلاطة خضرة طازجة',
-            ps: '🥗 اعمل سلطة خضار طازجة'
+            ps: '🥗 اعمل سلطة خضار طازجة',
+            es: '🥗 Prepara una ensalada fresca de verduras'
           },
           targetIds: [51, 46, 62], // Gurke, Tomate, Kopfsalat
           distractorIds: [3, 33, 21] // Kugelschreiber, Mäppchen, Kreide
@@ -859,7 +911,8 @@
             fr: '🎒 Prépare ta trousse pour le cours',
             ar: '🎒 جهّز مقلمتك وحقيبتك للدرس',
             tn: '🎒 حضّر تروسك ومحفظتك للقراية',
-            ps: '🎒 جهّز مقلمتك وشنتتك للحصة'
+            ps: '🎒 جهّز مقلمتك وشنتتك للحصة',
+            es: '🎒 Prepara tu estuche para la clase'
           },
           targetIds: [3, 4, 5], // Kugelschreiber, Bleistift, Radiergummi
           distractorIds: [127, 155, 66] // Käse, Salz, Knoblauch
@@ -873,7 +926,8 @@
             fr: '🍓 Prépare un smoothie aux fruits',
             ar: '🍓 اصنع عصير فواكه وتوت',
             tn: '🍓 إعمل عصير غلّة وفراز',
-            ps: '🍓 اعمل كوكتيل فواكه وتوت'
+            ps: '🍓 اعمل كوكتيل فواكه وتوت',
+            es: '🍓 Prepara un batido de frutas'
           },
           targetIds: [83, 98, 114], // Banane, Erdbeere, Apfel
           distractorIds: [13, 18, 31] // Mülleimer, Besen, Steckdose
@@ -887,7 +941,8 @@
             fr: '🥐 Prépare le petit-déjeuner',
             ar: '🥐 حضّر الفطور من الثلاجة',
             tn: '🥐 حضّر فطور الصباح من الفريجيدار',
-            ps: '🥐 جهّز الفطور من الثلاجة'
+            ps: '🥐 جهّز الفطور من الثلاجة',
+            es: '🥐 Prepara el desayuno de la nevera'
           },
           targetIds: [127, 144, 159], // Käse, Butter, Ei
           distractorIds: [20, 24, 37] // Tafel, Heizung, Waschbecken
@@ -901,7 +956,8 @@
             fr: '🍲 Rassemble les légumes pour la soupe',
             ar: '🍲 اجمع الخضار للشوربة',
             tn: '🍲 لمّ الخضرة للشربة',
-            ps: '🍲 جمّع الخضرة للشوربة'
+            ps: '🍲 جمّع الخضرة للشوربة',
+            es: '🍲 Reúne verduras para una sopa casera'
           },
           targetIds: [60, 47, 49], // Kartoffel, Karotte, Zwiebel
           distractorIds: [34, 35, 44] // Buch, Heft, Lineal
@@ -915,6 +971,7 @@
         fr: { addBtn: '＋ Ajouter un mot', addTitle: 'Nouveau mot pour le groupe', fDe: 'Mot en allemand', fArt: 'Article', fTr: 'Traduction', fCat: 'Catégorie', saveBtn: 'Ajouter', cancelBtn: 'Annuler', addOk: 'Mot ajouté pour tous ! 🎉', addErr: 'Échec de l\'envoi, réessaie', addDup: 'Ce mot existe déjà', addFill: 'Remplis le mot, l\'article et la traduction', addSending: 'Envoi...' },
         ar: { addBtn: '＋ أضف كلمة', addTitle: 'كلمة جديدة للمجموعة', fDe: 'الكلمة بالألمانية', fArt: 'أداة التعريف', fTr: 'الترجمة', fCat: 'الفئة', saveBtn: 'أضف', cancelBtn: 'إلغاء', addOk: 'تمت إضافة الكلمة للجميع! 🎉', addErr: 'تعذّر الإرسال، حاول مرة أخرى', addDup: 'هذه الكلمة موجودة بالفعل', addFill: 'املأ الكلمة وأداة التعريف والترجمة', addSending: 'جارٍ الإرسال...' },
         tn: { addBtn: '＋ زيد كلمة', addTitle: 'كلمة جديدة للمجموعة', fDe: 'الكلمة بالألماني', fArt: 'الأداة', fTr: 'الترجمة', fCat: 'الصنف', saveBtn: 'زيد', cancelBtn: 'بطّل', addOk: 'الكلمة تزادت للكل! 🎉', addErr: 'ما نجمتش نبعث، عاود', addDup: 'الكلمة هاذي موجودة', addFill: 'عمّر الكلمة والأداة والترجمة', addSending: 'قاعد نبعث...' },
+        es: { addBtn: '＋ Añadir palabra', addTitle: 'Nueva palabra para el grupo', fDe: 'Palabra en alemán', fArt: 'Artículo', fTr: 'Traducción', fCat: 'Categoría', saveBtn: 'Añadir', cancelBtn: 'Cancelar', addOk: '¡Palabra añadida para todos! 🎉', addErr: 'No se pudo enviar, inténtalo de nuevo', addDup: 'Esta palabra ya existe', addFill: 'Rellena la palabra, el artículo y la traducción', addSending: 'Enviando...' },
         ps: { addBtn: '＋ ضيف كلمة', addTitle: 'كلمة جديدة للمجموعة', fDe: 'الكلمة بالألماني', fArt: 'أداة التعريف', fTr: 'الترجمة', fCat: 'الفئة', saveBtn: 'ضيف', cancelBtn: 'إلغاء', addOk: 'انضافت الكلمة للكل! 🎉', addErr: 'ما زبط الإرسال، جرّب كمان مرة', addDup: 'هالكلمة موجودة', addFill: 'عبّي الكلمة والأداة والترجمة', addSending: 'عم يبعت...' },
       };
       Object.keys(ADD_TEXT).forEach(l => { if (UI_TEXT[l]) Object.assign(UI_TEXT[l], ADD_TEXT[l]); });
@@ -1117,7 +1174,7 @@
         container.innerHTML = ALL_CATS.map(cat => {
           const count = WORDS.filter(w => w.cat === cat).length;
           return `
-            <button data-action="toggle-card-cat" data-cat="${cat}" id="ccat-${cat}" class="ccat-btn flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-[#FCF7EC] font-extrabold text-xs sm:text-sm cursor-pointer transition">
+            <button data-action="toggle-card-cat" data-cat="${cat}" id="ccat-${cat}" class="ccat-btn flex items-center justify-between px-3.5 py-2 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-[#FCF7EC] font-extrabold text-xs sm:text-sm cursor-pointer transition">
               <span>${t.cats[cat]} <span class="text-slate-300 font-semibold">(${count})</span></span>
               <span class="check-box w-5 h-5 rounded-md bg-amber-400 text-[#18223A] flex items-center justify-center text-xs font-black">✓</span>
             </button>
@@ -1189,11 +1246,11 @@
           const box = btn.querySelector('.check-box');
           const active = selectedCardCats.has(cat);
           if (active) {
-            btn.className = 'ccat-btn flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-[#FCF7EC] font-extrabold text-xs sm:text-sm cursor-pointer transition';
+            btn.className = 'ccat-btn flex items-center justify-between px-3.5 py-2 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-[#FCF7EC] font-extrabold text-xs sm:text-sm cursor-pointer transition';
             box.className = 'check-box w-5 h-5 rounded-md bg-amber-400 text-[#18223A] flex items-center justify-center text-xs font-black';
             box.textContent = '✓';
           } else {
-            btn.className = 'ccat-btn flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 border-[#324475] bg-[#172038]/80 text-slate-400 font-bold text-xs sm:text-sm cursor-pointer transition';
+            btn.className = 'ccat-btn flex items-center justify-between px-3.5 py-2 rounded-2xl border-2 border-[#324475] bg-[#172038]/80 text-slate-400 font-bold text-xs sm:text-sm cursor-pointer transition';
             box.className = 'check-box w-5 h-5 rounded-md border border-[#475E9E] bg-[#1F2B4B] text-transparent flex items-center justify-center text-xs font-black';
             box.textContent = '';
           }
@@ -1265,6 +1322,17 @@
         });
       }
 
+      // Shrink long words so they fit on narrow phone screens
+      function fitWord(el, base) {
+        const len = (el.textContent || '').length;
+        let rem = base;
+        if (len > 22) rem = base * 0.6;
+        else if (len > 16) rem = base * 0.7;
+        else if (len > 12) rem = base * 0.82;
+        else if (len > 9) rem = base * 0.92;
+        el.style.fontSize = window.innerWidth < 640 ? rem + 'rem' : '';
+      }
+
       function renderNextDeckCard() {
         if (cardDeck.length === 0) {
           document.getElementById('statTotalSwipes').textContent = roundTotalSwipes;
@@ -1319,6 +1387,8 @@
         artEl.textContent = st.label;
         artEl.className = `px-4 py-1.5 rounded-2xl font-black text-2xl sm:text-3xl text-white ${st.bg} shadow-sm`;
         document.getElementById('cardBackDe').textContent = cardWord.de;
+        fitWord(document.getElementById('cardBackDe'), 1.875);
+        fitWord(frontMain, 1.875);
 
         const backNat = document.getElementById('cardBackNat');
         backNat.textContent = getNativeText(cardWord);
@@ -1495,6 +1565,7 @@
         slot.className = 'px-3.5 py-0.5 rounded-2xl bg-[#EDE3CE] text-slate-500 border-2 border-[#D3C4A6] min-w-[78px]';
 
         document.getElementById('blitzDe').textContent = blitzWord.de;
+        fitWord(document.getElementById('blitzDe'), 1.5);
         const natEl = document.getElementById('blitzNat');
         natEl.textContent = getNativeText(blitzWord);
         natEl.dir = LANG_META[state.lang].rtl ? 'rtl' : 'ltr';
