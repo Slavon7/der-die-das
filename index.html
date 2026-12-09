@@ -184,16 +184,6 @@
           </div>
         </div>
 
-        <!-- Direction Switcher -->
-        <div class="space-y-1.5">
-          <div class="text-xs font-extrabold text-amber-300/90 uppercase tracking-wider" data-i18n="dirLabel">Направление</div>
-          <div class="grid grid-cols-3 gap-1.5 bg-[#172038] p-1.5 rounded-2xl border-2 border-[#324475]" dir="ltr">
-            <button data-action="set-card-dir" data-dir="mix" id="cdir-mix" class="cdir-btn py-2 px-1 rounded-xl text-xs font-black bg-[#FCF7EC] text-[#18223A] cursor-pointer transition">🔀 DE ⇄ RU</button>
-            <button data-action="set-card-dir" data-dir="de-nat" id="cdir-de-nat" class="cdir-btn py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition">DE → RU</button>
-            <button data-action="set-card-dir" data-dir="nat-de" id="cdir-nat-de" class="cdir-btn py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition">RU → DE</button>
-          </div>
-        </div>
-
         <!-- Big Cartoon Start Button -->
         <button data-action="start-cards" class="sketch-btn w-full py-3.5 rounded-2xl bg-[#10B981] hover:bg-[#059669] border-2 border-[#6EE7B7] text-[#07261B] font-black text-base shadow-[0_5px_0_#065F46] cursor-pointer">
           ▶ <span data-i18n="playBtn">Играть</span>
@@ -1008,9 +998,6 @@
         document.getElementById('dictSearch').placeholder = t.searchPh;
         document.getElementById('totalBadge').textContent = WORDS.length;
 
-        document.getElementById('cdir-mix').textContent = `🔀 DE ⇄ ${code}`;
-        document.getElementById('cdir-de-nat').textContent = `DE → ${code}`;
-        document.getElementById('cdir-nat-de').textContent = `${code} → DE`;
 
         renderCardCategories();
         renderSubcatBars();
