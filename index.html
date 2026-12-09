@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DER DIE DAS — Cartoon Sketch Trainer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-bg: #172038;
+      --navy-panel: #1F2B4B;
+      --navy-elevated: #28365D;
+      --cream-card: #FCF7EC;
+      --ink-dark: #18223A;
+      --der-blue: #3B82F6;
+      --die-red: #EF4444;
+      --das-green: #10B981;
+      --phrase-purple: #8B5CF6;
+      --amber-gold: #F59E0B;
+    }
+
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background-color: var(--navy-bg);
+      color: #F8FAFC;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Sketchy cartoon card & button borders */
+    .sketch-card {
+      background-color: var(--cream-card);
+      color: var(--ink-dark);
+      border-radius: 28px;
+      border-width: 4px;
+      border-style: solid;
+      box-shadow: 0 12px 0 rgba(10, 15, 29, 0.45), 0 20px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .sketch-stack-1 {
+      border-radius: 28px;
+      border: 2px solid rgba(252, 247, 236, 0.16);
+      transform: rotate(-2.5deg) translateY(4px);
+    }
+
+    .sketch-stack-2 {
+      border-radius: 28px;
+      border: 2px solid rgba(252, 247, 236, 0.10);
+      transform: rotate(2deg) translateY(7px);
+    }
+
+    .sketch-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .sketch-btn:active {
+      transform: translateY(2px) scale(0.98);
+    }
+
+    #swipeCard {
+      touch-action: pan-y;
+      user-select: none;
+      will-change: transform;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px) rotate(-1deg); }
+      75% { transform: translateX(7px) rotate(1deg); }
+    }
+    .animate-shake { animation: shake 0.28s ease-in-out; }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-300 selection:text-slate-900">
+
+  <!-- TOP CHROME (HIDDEN DURING FULLSCREEN SWIPE PLAY) -->
+  <div id="appChrome" class="sticky top-0 z-30 bg-[#172038]/95 backdrop-blur border-b border-[#2A3963]">
+    <header class="max-w-2xl mx-auto px-3.5 sm:px-5 pt-3 pb-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5" dir="ltr">
+        <div class="flex items-center gap-1 bg-[#1F2B4B] px-2.5 py-1.5 rounded-2xl border border-[#324475]">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#3B82F6]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#EF4444]"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
+        </div>
+        <span class="font-black text-base sm:text-lg tracking-tight text-[#FCF7EC]">DER DIE DAS</span>
+        <span id="totalBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#28365D] border border-[#3B4E82] text-amber-300">178</span>
+      </div>
+
+      <button data-action="toggle-sound" id="soundBtn" class="sketch-btn w-9 h-9 rounded-2xl bg-[#1F2B4B] hover:bg-[#28365D] border-2 border-[#344678] flex items-center justify-center text-base cursor-pointer" title="Audio">
+        🔊
+      </button>
+    </header>
+
+    <!-- NAVIGATION TABS (4 MODES: CARDS, BLITZ, QUEST, DICTIONARY - NO TRANSLATION QUIZ) -->
+    <nav class="max-w-2xl w-full mx-auto px-3.5 sm:px-5 pb-3">
+      <div class="grid grid-cols-4 gap-1.5 bg-[#1F2B4B] p-1.5 rounded-2xl border-2 border-[#2F406E]">
+        <button data-action="set-mode" data-mode="cards" id="tab-cards" class="mode-tab py-2 px-1 rounded-xl text-xs font-black bg-[#FCF7EC] text-[#18223A] shadow cursor-pointer transition">🎴 <span data-i18n="tabCards">Карточки</span></button>
+        <button data-action="set-mode" data-mode="blitz" id="tab-blitz" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition">⚡ <span data-i18n="tabBlitz">Блиц</span></button>
+        <button data-action="set-mode" data-mode="quest" id="tab-quest" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition">🧺 <span data-i18n="tabQuest">Квест</span></button>
+        <button data-action="set-mode" data-mode="dict" id="tab-dict" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition">📖 <span data-i18n="tabDict">Словарь</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="max-w-2xl w-full mx-auto px-3.5 sm:px-5 py-3 flex-1 flex flex-col">
+
+    <!-- ============================================================ -->
+    <!-- 1. MODE: SWIPE FLASHCARDS                                    -->
+    <!-- ============================================================ -->
+    <section id="view-cards" class="mode-view flex-1 flex flex-col max-w-md w-full mx-auto">
+
+      <!-- SETUP SCREEN BEFORE PLAY -->
+      <div id="cardsSetup" class="my-auto bg-[#1F2B4B] border-2 border-[#334575] rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 animate-pop">
+        <!-- 7-Language Switcher -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-extrabold text-amber-300/90 uppercase tracking-wider" data-i18n="langLabel">Язык перевода</div>
+          <div id="langSelector" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" dir="ltr">
+            <button data-action="set-lang" data-lang="ru" class="lang-btn py-2 px-1 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 cursor-pointer transition">
+              <span class="text-base leading-none">🇷🇺</span>
+              <span class="text-[10px]">RU</span>
+            </button>
+            <button data-action="set-lang" data-lang="uk" class="lang-btn py-2 px-1 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 cursor-pointer transition">
+              <span class="text-base leading-none">🇺🇦</span>
+              <span class="text-[10px]">UK</span>
+            </button>
+            <button data-action="set-lang" data-lang="en" class="lang-btn py-2 px-1 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 cursor-pointer transition">
+              <span class="text-base leading-none">🇬🇧</span>
+              <span class="text-[10px]">EN</span>
+            </button>
+            <button data-action="set-lang" data-lang="fr" class="lang-btn py-2 px-1 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 cursor-pointer transition">
+              <span class="text-base leading-none">🇫🇷</span>
+              <span class="text-[10px]">FR</span>
+            </button>
+            <button data-action="set-lang" data-lang="ar" class="lang-btn py-2 px-1 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 cursor-pointer transition">
+              <span class="text-base leading-none">🇸🇦</span>
+              <span class="text-[10px]">AR</span>
+            </button>
+            <button data-action="set-lang" data-lang="tn" class="lang-btn py-2 px-1 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 cursor-pointer transition">
+              <span class="text-base leading-none">🇹🇳</span>
+              <span class="text-[10px]">TN</span>
+            </button>
+            <button data-action="set-lang" data-lang="ps" class="lang-btn py-2 px-1 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 cursor-pointer transition">
+              <span class="text-base leading-none">🇵🇸</span>
+              <span class="text-[10px]">PS</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-select Categories -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-extrabold">
+            <span class="text-amber-300/90 uppercase tracking-wider" data-i18n="catsLabel">Категории</span>
+            <span class="text-slate-300"><span data-i18n="availLabel">Доступно</span>: <span id="availPoolCount" class="font-black text-[#FCF7EC]">178</span></span>
+          </div>
+          <div id="cardCatsContainer" class="grid grid-cols-1 gap-1.5"></div>
+        </div>
+
+        <!-- Round Word Count -->
+        <div class="space-y-1.5">
+          <label for="wordCountInput" class="block text-xs font-extrabold text-amber-300/90 uppercase tracking-wider" data-i18n="countLabel">Количество слов</label>
+          <div class="flex items-center gap-2" dir="ltr">
+            <input type="number" id="wordCountInput" min="1" max="250" value="20" class="w-20 bg-[#172038] border-2 border-[#35487A] focus:border-amber-400 rounded-2xl px-2.5 py-2 text-center font-black text-base text-[#FCF7EC] focus:outline-none" />
+            <div class="flex-1 grid grid-cols-4 gap-1.5">
+              <button data-action="set-word-count" data-val="10" class="wpreset-btn py-2 rounded-xl bg-[#172038] hover:bg-[#28365D] border-2 border-[#324475] text-xs font-extrabold text-slate-200 cursor-pointer transition">10</button>
+              <button data-action="set-word-count" data-val="20" class="wpreset-btn py-2 rounded-xl bg-amber-400/20 border-2 border-amber-400 text-xs font-extrabold text-amber-200 cursor-pointer transition">20</button>
+              <button data-action="set-word-count" data-val="30" class="wpreset-btn py-2 rounded-xl bg-[#172038] hover:bg-[#28365D] border-2 border-[#324475] text-xs font-extrabold text-slate-200 cursor-pointer transition">30</button>
+              <button data-action="set-word-count" data-val="all" class="wpreset-btn py-2 rounded-xl bg-[#172038] hover:bg-[#28365D] border-2 border-[#324475] text-xs font-extrabold text-slate-200 cursor-pointer transition" data-i18n="allShort">Все</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direction Switcher -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-extrabold text-amber-300/90 uppercase tracking-wider" data-i18n="dirLabel">Направление</div>
+          <div class="grid grid-cols-3 gap-1.5 bg-[#172038] p-1.5 rounded-2xl border-2 border-[#324475]" dir="ltr">
+            <button data-action="set-card-dir" data-dir="mix" id="cdir-mix" class="cdir-btn py-2 px-1 rounded-xl text-xs font-black bg-[#FCF7EC] text-[#18223A] cursor-pointer transition">🔀 DE ⇄ RU</button>
+            <button data-action="set-card-dir" data-dir="de-nat" id="cdir-de-nat" class="cdir-btn py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition">DE → RU</button>
+            <button data-action="set-card-dir" data-dir="nat-de" id="cdir-nat-de" class="cdir-btn py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition">RU → DE</button>
+          </div>
+        </div>
+
+        <!-- Big Cartoon Start Button -->
+        <button data-action="start-cards" class="sketch-btn w-full py-3.5 rounded-2xl bg-[#10B981] hover:bg-[#059669] border-2 border-[#6EE7B7] text-[#07261B] font-black text-base shadow-[0_5px_0_#065F46] cursor-pointer">
+          ▶ <span data-i18n="playBtn">Играть</span>
+        </button>
+      </div>
+
+      <!-- ACTIVE DISTRACTION-FREE FULLSCREEN PLAY SCREEN -->
+      <div id="cardsPlay" class="hidden flex-1 flex flex-col justify-between">
+        <!-- Minimal Header: Exit + Category Pill + Progress Counter -->
+        <div class="flex items-center justify-between gap-2 pt-1 pb-1.5">
+          <button data-action="exit-cards" class="sketch-btn px-3.5 py-2 rounded-2xl bg-[#1F2B4B] hover:bg-[#28365D] border-2 border-[#35487A] text-xs font-black text-[#FCF7EC] cursor-pointer">
+            ✕ <span data-i18n="exitBtn">Выйти</span>
+          </button>
+
+          <span id="playCatBadge" class="px-3 py-1 rounded-full bg-[#1F2B4B] border border-[#35487A] text-xs font-extrabold text-slate-200 truncate max-w-[150px]">🏫 Класс</span>
+
+          <div class="px-3.5 py-2 rounded-2xl bg-[#1F2B4B] border-2 border-[#35487A] text-xs font-black text-[#FCF7EC]" dir="ltr">
+            <span id="deckProgress" class="text-amber-300">0 / 20</span>
+          </div>
+        </div>
+
+        <!-- TOP RULE CALLOUT BANNER (SHOWN ONLY AFTER REVEALING ANSWER, NEVER ON CARD) -->
+        <div class="min-h-[58px] flex items-center justify-center my-1">
+          <div id="cardTopRule" class="hidden w-full bg-[#FCF7EC] text-[#18223A] border-[3px] border-[#3B82F6] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-bold shadow-lg flex items-center justify-between gap-2 animate-pop" dir="ltr">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="cardRulePill" class="px-2.5 py-0.5 rounded-full text-xs font-black text-white bg-[#3B82F6] shrink-0">der</span>
+              <span id="cardRuleText" class="leading-snug text-[#18223A]"></span>
+            </div>
+            <svg class="w-5 h-5 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- CARTOON SKETCH CARD STACK -->
+        <div class="relative my-auto py-2 px-1">
+          <!-- Decorative background stack cards -->
+          <div class="pointer-events-none absolute inset-x-3 inset-y-3 bg-[#1F2B4B] sketch-stack-2"></div>
+          <div class="pointer-events-none absolute inset-x-2 inset-y-2.5 bg-[#253459] sketch-stack-1"></div>
+
+          <!-- Swipe feedback badges -->
+          <div id="swipeHintLeft" class="pointer-events-none absolute inset-y-6 left-4 z-20 flex items-center opacity-0 transition-opacity">
+            <span class="px-3.5 py-1.5 rounded-2xl bg-[#EF4444] border-2 border-white text-white font-black text-xs uppercase tracking-wider shadow-lg -rotate-12" data-i18n="dontKnowBadge">НЕ ЗНАЛ</span>
+          </div>
+          <div id="swipeHintRight" class="pointer-events-none absolute inset-y-6 right-4 z-20 flex items-center opacity-0 transition-opacity">
+            <span class="px-3.5 py-1.5 rounded-2xl bg-[#10B981] border-2 border-white text-white font-black text-xs uppercase tracking-wider shadow-lg rotate-12" data-i18n="knowBadge">ЗНАЛ</span>
+          </div>
+
+          <!-- Main Interactive Cream Sketch Card -->
+          <div id="swipeCard" class="relative z-10 sketch-card border-[#F59E0B] p-6 sm:p-8 min-h-[300px] sm:min-h-[330px] flex flex-col items-center justify-between cursor-pointer transition-colors">
+            <!-- Hand-drawn corner doodle strokes -->
+            <svg class="pointer-events-none absolute top-3 left-3 w-7 h-7 opacity-35" id="cornerTL" viewBox="0 0 32 32" fill="none">
+              <path d="M4 22 C4 10, 10 4, 22 4" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M8 18 C8 12, 12 8, 18 8" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <svg class="pointer-events-none absolute bottom-3 right-3 w-7 h-7 opacity-35" id="cornerBR" viewBox="0 0 32 32" fill="none">
+              <path d="M28 10 C28 22, 22 28, 10 28" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M24 14 C24 20, 20 24, 14 24" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+
+            <!-- Top Row inside card: Audio Button only -->
+            <div class="w-full flex items-center justify-end min-h-[36px]">
+              <button id="cardSpeakBtn" data-action="speak-card" class="sketch-btn w-10 h-10 rounded-2xl bg-[#EFE6D2] hover:bg-[#E5D8BD] border-2 border-[#D5C6A9] text-[#18223A] flex items-center justify-center text-base cursor-pointer z-10" title="Pronounce">🔊</button>
+            </div>
+
+            <!-- FRONT SIDE: JUST THE WORD (CLEAN & DISTRACTION-FREE) -->
+            <div id="cardFront" class="my-auto text-center px-2">
+              <div id="cardFrontMain" class="text-3xl sm:text-4xl font-black text-[#18223A] tracking-tight break-words leading-tight">Tisch</div>
+            </div>
+
+            <!-- BACK SIDE: COLORED ARTICLE + WORD + TRANSLATION (CLEAN TYPOGRAPHY ONLY) -->
+            <div id="cardBack" class="hidden my-auto text-center px-2 w-full animate-pop">
+              <div class="flex items-center justify-center gap-2.5 flex-wrap mb-3" dir="ltr">
+                <span id="cardBackArt" class="px-4 py-1.5 rounded-2xl font-black text-2xl sm:text-3xl text-white bg-[#3B82F6] shadow-sm">der</span>
+                <span id="cardBackDe" class="text-3xl sm:text-4xl font-black text-[#18223A] break-words">Tisch</span>
+              </div>
+              <div id="cardBackNat" class="text-xl sm:text-2xl font-bold text-slate-600">стол</div>
+            </div>
+
+            <!-- Bottom Spacer for Visual Balance -->
+            <div class="w-full min-h-[16px]"></div>
+          </div>
+        </div>
+
+        <!-- BOTTOM ACTION BUTTONS -->
+        <div class="mt-3 pb-2">
+          <button id="cardFlipBtn" data-action="flip-card" class="sketch-btn w-full py-4 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] border-2 border-[#FDE68A] text-[#18223A] font-black text-base shadow-[0_5px_0_#92400E] cursor-pointer" data-i18n="showAnswerBtn">
+            Показать ответ
+          </button>
+
+          <div id="cardRateRow" class="hidden grid-cols-2 gap-3 animate-pop" dir="ltr">
+            <button data-action="rate-card" data-known="0" class="sketch-btn py-3.5 px-3 rounded-2xl bg-[#FEE2E2] hover:bg-[#FECACA] border-[3px] border-[#EF4444] text-[#B91C1C] font-black text-base shadow-[0_4px_0_#B91C1C] cursor-pointer">
+              ← <span data-i18n="dontKnowBtn">Не знал</span>
+            </button>
+            <button data-action="rate-card" data-known="1" class="sketch-btn py-3.5 px-3 rounded-2xl bg-[#DCFCE7] hover:bg-[#BBF7D0] border-[3px] border-[#10B981] text-[#047857] font-black text-base shadow-[0_4px_0_#047857] cursor-pointer">
+              <span data-i18n="knowBtn">Знал</span> →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROUND COMPLETE SCREEN -->
+      <div id="cardsDone" class="hidden my-auto sketch-card border-[#10B981] p-6 text-center space-y-5 animate-pop">
+        <div class="text-5xl">🎉</div>
+        <div>
+          <h2 class="text-2xl font-black text-[#18223A]" data-i18n="roundDoneTitle">Раунд завершён!</h2>
+          <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-1" data-i18n="roundDoneSub">Все слова из выбранной подборки пройдены.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 bg-[#F2E9D6] border-2 border-[#DFD1B4] rounded-2xl p-3.5">
+          <div>
+            <div class="text-xs font-bold text-slate-500" data-i18n="attemptsLabel">Попыток</div>
+            <div id="statTotalSwipes" class="text-xl font-black text-[#18223A] mt-0.5">20</div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-500" data-i18n="accuracyLabel">Точность</div>
+            <div id="statAccuracy" class="text-xl font-black text-[#059669] mt-0.5">100%</div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <button data-action="start-cards" class="sketch-btn w-full py-3.5 rounded-2xl bg-[#10B981] hover:bg-[#059669] border-2 border-[#047857] text-white font-black text-base shadow-[0_4px_0_#047857] cursor-pointer">
+            🔄 <span data-i18n="playAgainBtn">Сыграть ещё</span>
+          </button>
+          <button data-action="exit-cards" class="sketch-btn w-full py-3 rounded-2xl bg-[#E8DEC8] hover:bg-[#DDD0B5] border-2 border-[#CBBBA0] text-[#18223A] font-extrabold text-sm cursor-pointer">
+            ⚙️ <span data-i18n="settingsBtn">Настройки</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 2. MODE: BLITZ (FAST DER / DIE / DAS)                        -->
+    <!-- ============================================================ -->
+    <section id="view-blitz" class="mode-view hidden flex-1 flex flex-col justify-between max-w-md w-full mx-auto">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div id="blitzSubcats" class="flex gap-1.5 overflow-x-auto no-scrollbar flex-1"></div>
+        <div class="px-3 py-1.5 rounded-2xl bg-[#1F2B4B] border-2 border-[#35487A] text-xs font-black text-amber-300 shrink-0" dir="ltr">
+          🔥 <span id="blitzStreak">0</span>
+        </div>
+      </div>
+
+      <!-- Top Rule Callout Banner -->
+      <div class="min-h-[54px] flex items-center justify-center mb-2">
+        <div id="blitzFeedback" class="hidden w-full bg-[#FCF7EC] text-[#18223A] border-[3px] border-[#3B82F6] rounded-2xl px-3.5 py-2 text-xs font-bold text-center leading-snug shadow-md animate-pop" dir="ltr"></div>
+      </div>
+
+      <!-- Cream Cartoon Card for Blitz -->
+      <div id="blitzBox" class="relative sketch-card border-[#F59E0B] p-6 sm:p-8 min-h-[240px] flex flex-col items-center justify-center text-center my-auto transition-colors">
+        <button data-action="speak-blitz" class="sketch-btn absolute top-4 right-4 w-9 h-9 rounded-2xl bg-[#EFE6D2] hover:bg-[#E5D8BD] border-2 border-[#D5C6A9] text-[#18223A] flex items-center justify-center text-sm cursor-pointer">🔊</button>
+
+        <div class="text-2xl sm:text-4xl font-black tracking-tight mb-2.5 flex items-center justify-center gap-2 flex-wrap" dir="ltr">
+          <span id="blitzSlot" class="px-3.5 py-0.5 rounded-2xl bg-[#EDE3CE] text-slate-500 border-2 border-[#D3C4A6] min-w-[78px]">___</span>
+          <span id="blitzDe" class="text-[#18223A]">Stuhl</span>
+        </div>
+
+        <div id="blitzNat" class="text-slate-600 text-base sm:text-lg font-bold">стул</div>
+      </div>
+
+      <!-- 3 Color-Coded Article Buttons -->
+      <div class="mt-4 pb-2 space-y-2.5">
+        <div class="grid grid-cols-3 gap-2.5" dir="ltr">
+          <button data-action="answer-blitz" data-art="der" class="sketch-btn py-4 rounded-2xl bg-[#3B82F6] hover:bg-[#2563EB] border-2 border-[#93C5FD] text-white font-black text-xl shadow-[0_5px_0_#1D4ED8] cursor-pointer">
+            der
+          </button>
+          <button data-action="answer-blitz" data-art="die" class="sketch-btn py-4 rounded-2xl bg-[#EF4444] hover:bg-[#DC2626] border-2 border-[#FCA5A5] text-white font-black text-xl shadow-[0_5px_0_#B91C1C] cursor-pointer">
+            die
+          </button>
+          <button data-action="answer-blitz" data-art="das" class="sketch-btn py-4 rounded-2xl bg-[#10B981] hover:bg-[#059669] border-2 border-[#6EE7B7] text-white font-black text-xl shadow-[0_5px_0_#047857] cursor-pointer">
+            das
+          </button>
+        </div>
+        <button id="blitzNextBtn" data-action="next-blitz" class="hidden sketch-btn w-full py-3.5 rounded-2xl bg-[#FCF7EC] hover:bg-[#F3EAD8] border-2 border-[#CBBBA0] text-[#18223A] font-black text-sm cursor-pointer">
+          <span data-i18n="nextBtn">Дальше</span> →
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 3. MODE: CONTEXT QUEST (SITUATIONAL BASKET + ARTICLE)        -->
+    <!-- ============================================================ -->
+    <section id="view-quest" class="mode-view hidden flex-1 flex flex-col justify-between max-w-md w-full mx-auto">
+      <!-- Scenario Header Banner -->
+      <div class="bg-[#1F2B4B] border-2 border-[#35487A] rounded-3xl p-4 mb-3 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[11px] font-black uppercase tracking-wider text-amber-300" data-i18n="questBadge">🧺 Задание</span>
+          <span id="questProgress" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-[#172038] text-emerald-300 border border-[#35487A]" dir="ltr">0 / 3</span>
+        </div>
+        <h3 id="questTitle" class="text-base sm:text-lg font-black text-[#FCF7EC] leading-snug">Собери овощи для салата</h3>
+        <p id="questHint" class="text-xs font-semibold text-slate-300 mt-1" data-i18n="questSub">Выбери 3 подходящих слова и укажи их артикль</p>
+      </div>
+
+      <!-- 6 Sketch Item Chips -->
+      <div id="questGrid" class="grid grid-cols-2 gap-2.5 my-auto"></div>
+
+      <!-- Article Picker Modal/Drawer for Selected Item -->
+      <div id="questArtBar" class="hidden mt-3 bg-[#FCF7EC] text-[#18223A] border-[3px] border-amber-400 rounded-2xl p-3 shadow-xl animate-pop">
+        <div class="text-center font-black text-base mb-2" dir="ltr">
+          <span class="text-slate-400">___</span> <span id="questTargetWord">Gurke</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2" dir="ltr">
+          <button data-action="quest-pick-art" data-art="der" class="sketch-btn py-2.5 rounded-xl bg-[#3B82F6] text-white font-black text-base shadow-[0_3px_0_#1D4ED8] cursor-pointer">der</button>
+          <button data-action="quest-pick-art" data-art="die" class="sketch-btn py-2.5 rounded-xl bg-[#EF4444] text-white font-black text-base shadow-[0_3px_0_#B91C1C] cursor-pointer">die</button>
+          <button data-action="quest-pick-art" data-art="das" class="sketch-btn py-2.5 rounded-xl bg-[#10B981] text-white font-black text-base shadow-[0_3px_0_#047857] cursor-pointer">das</button>
+        </div>
+      </div>
+
+      <button id="questNextBtn" data-action="next-quest" class="hidden sketch-btn mt-3 w-full py-3.5 rounded-2xl bg-[#10B981] hover:bg-[#059669] border-2 border-[#6EE7B7] text-[#07261B] font-black text-sm shadow-[0_4px_0_#065F46] cursor-pointer">
+        🎉 <span data-i18n="nextQuestBtn">Следующий квест</span> →
+      </button>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- 4. MODE: DICTIONARY & CHEAT CODES                            -->
+    <!-- ============================================================ -->
+    <section id="view-dict" class="mode-view hidden flex-1 flex flex-col">
+      <!-- Collapsible Cheat Codes -->
+      <div class="bg-[#1F2B4B] border-2 border-[#35487A] rounded-2xl p-3.5 mb-3">
+        <button data-action="toggle-cheats" class="w-full flex items-center justify-between text-left font-black text-xs sm:text-sm text-amber-300 cursor-pointer">
+          <span data-i18n="cheatTitle">💡 Чит-коды на артикли (суффиксы и исключения)</span>
+          <span id="cheatChevron">▼</span>
+        </button>
+        <div id="cheatContent" class="hidden mt-3 pt-3 border-t border-[#324475] text-xs text-slate-200 space-y-2 leading-relaxed" dir="ltr">
+          <p><span class="text-[#60A5FA] font-black">der (m):</span> <b>-er / -or</b> (<i>Marker, Spitzer, Fernseher, Ventilator</i>; excl.: <i>das Fenster</i>), <b>Kohl</b> (<i>Kopfsalat, Kohlrabi, Rosenkohl, Weißkohl, Blumenkohl, Brokkoli</i>), <b>-lauch</b> (<i>Lauch, Schnittlauch, Knoblauch</i>), fruit exceptions (<i>Apfel, Granatapfel, Pfirsich</i>).</p>
+          <p><span class="text-[#F87171] font-black">die (f):</span> <b>-e</b> (<i>Tafel, Kreide, Flasche, Tasche, Lampe, Gurke, Tomate, Banane, Sahne, Dose</i>), <b>-ung</b> (<i>Heizung, Packung</i>), <b>-ei</b> (<i>Bäckerei</i>), berries <b>-beere</b> &amp; nuts <b>-nuss</b>.</p>
+          <p><span class="text-[#34D399] font-black">das (n):</span> <b>-chen</b> (<i>Mäppchen, Radieschen, Brötchen, Würstchen, Hähnchen</i>), <b>-o</b> (<i>Foto, Kilo</i>), <i>Fenster, Buch, Heft, Regal, Bild, Handy, Lineal, Fleisch, Brot, Ei, Salz, Wasser, Bier, Geld</i>.</p>
+        </div>
+      </div>
+
+      <!-- Category Chips -->
+      <div id="dictSubcats" class="flex gap-1.5 mb-2.5 overflow-x-auto no-scrollbar"></div>
+
+      <!-- Search + Article Filter -->
+      <div class="flex flex-col sm:flex-row gap-2 mb-3">
+        <input type="text" id="dictSearch" placeholder="Поиск..." class="flex-1 bg-[#1F2B4B] border-2 border-[#35487A] rounded-2xl px-4 py-2 text-sm font-bold text-[#FCF7EC] placeholder-slate-400 focus:outline-none focus:border-amber-400" />
+        <div class="flex gap-1.5 items-center" dir="ltr">
+          <button data-action="set-dart" data-dart="all" class="dart-btn px-3 py-2 rounded-xl text-xs font-black bg-[#FCF7EC] text-[#18223A] cursor-pointer" data-i18n="allShort">Все</button>
+          <button data-action="set-dart" data-dart="der" class="dart-btn px-3 py-2 rounded-xl text-xs font-black bg-[#1F2B4B] text-[#60A5FA] border border-[#35487A] cursor-pointer">der</button>
+          <button data-action="set-dart" data-dart="die" class="dart-btn px-3 py-2 rounded-xl text-xs font-black bg-[#1F2B4B] text-[#F87171] border border-[#35487A] cursor-pointer">die</button>
+          <button data-action="set-dart" data-dart="das" class="dart-btn px-3 py-2 rounded-xl text-xs font-black bg-[#1F2B4B] text-[#34D399] border border-[#35487A] cursor-pointer">das</button>
+          <button data-action="set-dart" data-dart="hard" class="dart-btn px-2.5 py-2 rounded-xl text-xs font-black bg-[#1F2B4B] text-amber-300 border border-[#35487A] cursor-pointer" title="Errors / Hard">🎯</button>
+          <button data-action="reset-progress" class="px-2.5 py-2 rounded-xl text-xs font-black bg-[#1F2B4B] hover:bg-rose-950/70 text-slate-300 hover:text-rose-300 border border-[#35487A] cursor-pointer" title="Reset progress">↺</button>
+        </div>
+      </div>
+
+      <!-- Word Cards Grid -->
+      <div id="dictList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pb-6"></div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#FCF7EC] border-2 border-[#18223A] text-[#18223A] text-xs sm:text-sm font-black px-4 py-2 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // === 1. LOCALIZATION (7 LANGUAGES + RTL) ===
+      const LANG_META = {
+        ru: { code: 'RU', rtl: false },
+        uk: { code: 'UK', rtl: false },
+        en: { code: 'EN', rtl: false },
+        fr: { code: 'FR', rtl: false },
+        ar: { code: 'AR', rtl: true },
+        tn: { code: 'TN', rtl: true },
+        ps: { code: 'PS', rtl: true }
+      };
+
+      const UI_TEXT = {
+        ru: {
+          tabCards: 'Карточки', tabBlitz: 'Блиц', tabQuest: 'Квест', tabDict: 'Словарь',
+          langLabel: 'Язык перевода', catsLabel: 'Категории', availLabel: 'Доступно',
+          countLabel: 'Количество слов', allShort: 'Все', dirLabel: 'Направление',
+          playBtn: 'Играть', exitBtn: 'Выйти', dontKnowBadge: 'НЕ ЗНАЛ', knowBadge: 'ЗНАЛ',
+          showAnswerBtn: 'Показать ответ', dontKnowBtn: 'Не знал', knowBtn: 'Знал',
+          roundDoneTitle: 'Раунд завершён!', roundDoneSub: 'Все слова из выбранной подборки пройдены.',
+          attemptsLabel: 'Попыток', accuracyLabel: 'Точность', playAgainBtn: 'Сыграть ещё',
+          settingsBtn: 'Настройки', nextBtn: 'Дальше', searchPh: 'Поиск слова...',
+          cheatTitle: '💡 Чит-коды на артикли (суффиксы и исключения)',
+          resetDone: 'Прогресс сброшен',
+          questBadge: '🧺 Квест-сборка', questSub: 'Выбери 3 подходящих слова и укажи их артикль',
+          nextQuestBtn: 'Следующий квест', questWrongItem: 'Не подходит для этого задания!',
+          questWrongArt: 'Неверный артикль, попробуй другой!',
+          cats: {
+            klassenzimmer: '🏫 Класс',
+            gemuese: '🥦 Овощи',
+            obst: '🍎 Фрукты',
+            lebensmittel: '🛒 Еда и холодильник',
+            alltag: '💬 Быт и фразы'
+          }
+        },
+        uk: {
+          tabCards: 'Картки', tabBlitz: 'Бліц', tabQuest: 'Квест', tabDict: 'Словник',
+          langLabel: 'Мова перекладу', catsLabel: 'Категорії', availLabel: 'Доступно',
+          countLabel: 'Кількість слів', allShort: 'Всі', dirLabel: 'Напрямок',
+          playBtn: 'Грати', exitBtn: 'Вийти', dontKnowBadge: 'НЕ ЗНАВ', knowBadge: 'ЗНАВ',
+          showAnswerBtn: 'Показати відповідь', dontKnowBtn: 'Не знав', knowBtn: 'Знав',
+          roundDoneTitle: 'Раунд завершено!', roundDoneSub: 'Усі слова з обраної добірки пройдено.',
+          attemptsLabel: 'Спроб', accuracyLabel: 'Точність', playAgainBtn: 'Зіграти ще',
+          settingsBtn: 'Налаштування', nextBtn: 'Далі', searchPh: 'Пошук слова...',
+          cheatTitle: '💡 Чит-коди на артиклі (суфікси та винятки)',
+          resetDone: 'Прогрес скинуто',
+          questBadge: '🧺 Квест-збірка', questSub: 'Обери 3 потрібні слова та вкажи їхній артикль',
+          nextQuestBtn: 'Наступний квест', questWrongItem: 'Не підходить для цього завдання!',
+          questWrongArt: 'Неправильний артикль, спробуй інший!',
+          cats: {
+            klassenzimmer: '🏫 Клас',
+            gemuese: '🥦 Овочі',
+            obst: '🍎 Фрукти',
+            lebensmittel: '🛒 Їжа та холодильник',
+            alltag: '💬 Побут і фрази'
+          }
+        },
+        en: {
+          tabCards: 'Cards', tabBlitz: 'Blitz', tabQuest: 'Quest', tabDict: 'Dictionary',
+          langLabel: 'Translation language', catsLabel: 'Categories', availLabel: 'Available',
+          countLabel: 'Number of words', allShort: 'All', dirLabel: 'Direction',
+          playBtn: 'Play', exitBtn: 'Exit', dontKnowBadge: 'AGAIN', knowBadge: 'KNEW IT',
+          showAnswerBtn: 'Show answer', dontKnowBtn: 'Didn’t know', knowBtn: 'Knew it',
+          roundDoneTitle: 'Round complete!', roundDoneSub: 'You finished all cards in this deck.',
+          attemptsLabel: 'Attempts', accuracyLabel: 'Accuracy', playAgainBtn: 'Play again',
+          settingsBtn: 'Settings', nextBtn: 'Next', searchPh: 'Search word...',
+          cheatTitle: '💡 Article cheat codes (suffixes & exceptions)',
+          resetDone: 'Progress reset',
+          questBadge: '🧺 Context Quest', questSub: 'Pick 3 matching items and choose their article',
+          nextQuestBtn: 'Next quest', questWrongItem: 'Does not fit this task!',
+          questWrongArt: 'Wrong article, try again!',
+          cats: {
+            klassenzimmer: '🏫 Classroom',
+            gemuese: '🥦 Vegetables',
+            obst: '🍎 Fruit',
+            lebensmittel: '🛒 Food & Fridge',
+            alltag: '💬 Everyday & Phrases'
+          }
+        },
+        fr: {
+          tabCards: 'Cartes', tabBlitz: 'Blitz', tabQuest: 'Quête', tabDict: 'Dico',
+          langLabel: 'Langue de traduction', catsLabel: 'Catégories', availLabel: 'Disponibles',
+          countLabel: 'Nombre de mots', allShort: 'Tout', dirLabel: 'Direction',
+          playBtn: 'Jouer', exitBtn: 'Quitter', dontKnowBadge: 'À REVOIR', knowBadge: 'CONNU',
+          showAnswerBtn: 'Voir la réponse', dontKnowBtn: 'À revoir', knowBtn: 'Je savais',
+          roundDoneTitle: 'Série terminée !', roundDoneSub: 'Toutes les cartes ont été révisées.',
+          attemptsLabel: 'Essais', accuracyLabel: 'Précision', playAgainBtn: 'Rejouer',
+          settingsBtn: 'Réglages', nextBtn: 'Suivant', searchPh: 'Rechercher...',
+          cheatTitle: '💡 Astuces pour les articles (suffixes et exceptions)',
+          resetDone: 'Progrès réinitialisé',
+          questBadge: '🧺 Quête', questSub: 'Choisis 3 mots adaptés et leur article',
+          nextQuestBtn: 'Quête suivante', questWrongItem: 'Ne convient pas ici !',
+          questWrongArt: 'Mauvais article, réessaie !',
+          cats: {
+            klassenzimmer: '🏫 Classe',
+            gemuese: '🥦 Légumes',
+            obst: '🍎 Fruits',
+            lebensmittel: '🛒 Nourriture & Frigo',
+            alltag: '💬 Quotidien & Phrases'
+          }
+        },
+        ar: {
+          tabCards: 'بطاقات', tabBlitz: 'سريع', tabQuest: 'مهمة', tabDict: 'قاموس',
+          langLabel: 'لغة الترجمة', catsLabel: 'الفئات', availLabel: 'المتاح',
+          countLabel: 'عدد الكلمات', allShort: 'الكل', dirLabel: 'الاتجاه',
+          playBtn: 'ابدأ اللعب', exitBtn: 'خروج', dontKnowBadge: 'لا أعرف', knowBadge: 'أعرفها',
+          showAnswerBtn: 'إظهار الإجابة', dontKnowBtn: 'لا أعرف', knowBtn: 'أعرفها',
+          roundDoneTitle: 'انتهت الجولة!', roundDoneSub: 'لقد أكملت جميع الكلمات المختارة.',
+          attemptsLabel: 'المحاولات', accuracyLabel: 'الدقة', playAgainBtn: 'العب مجدداً',
+          settingsBtn: 'الإعدادات', nextBtn: 'التالي', searchPh: 'ابحث عن كلمة...',
+          cheatTitle: '💡 قواعد سريعة لأدوات التعريف',
+          resetDone: 'تم مسح التقدم',
+          questBadge: '🧺 مهمة التجميع', questSub: 'اختر 3 كلمات مناسبة وحدد أداة التعريف',
+          nextQuestBtn: 'المهمة التالية', questWrongItem: 'غير مناسب لهذه المهمة!',
+          questWrongArt: 'أداة تعريف خاطئة، حاول مجدداً!',
+          cats: {
+            klassenzimmer: '🏫 غرفة الصف',
+            gemuese: '🥦 الخضروات',
+            obst: '🍎 الفواكه',
+            lebensmittel: '🛒 الطعام والثلاجة',
+            alltag: '💬 الحياة اليومية'
+          }
+        },
+        tn: {
+          tabCards: 'كارطات', tabBlitz: 'بليتز', tabQuest: 'مهمّة', tabDict: 'قاموس',
+          langLabel: 'لغة الترجمة (تونسي)', catsLabel: 'المواضيع', availLabel: 'موجودين',
+          countLabel: 'قدّاش من كلمة', allShort: 'الكل', dirLabel: 'الاتجاه',
+          playBtn: 'إلعب', exitBtn: 'أخرج', dontKnowBadge: 'ما عرفتش', knowBadge: 'عرفتها',
+          showAnswerBtn: 'ورّيني الإجابة', dontKnowBtn: 'ما عرفتش', knowBtn: 'عرفتها',
+          roundDoneTitle: 'كمّلت الجولة!', roundDoneSub: 'تعدّيت على الكلمات الكل.',
+          attemptsLabel: 'المحاولات', accuracyLabel: 'الدقّة', playAgainBtn: 'عاود إلعب',
+          settingsBtn: 'الإعدادات', nextBtn: 'اللي بعدو', searchPh: 'لوّج على كلمة...',
+          cheatTitle: '💡 حيل باش تعرف der / die / das',
+          resetDone: 'تفسّخ التقدّم',
+          questBadge: '🧺 لمّ القفّة', questSub: 'إختار 3 كلمات يصلحو وحطّ الأداة متاعهم',
+          nextQuestBtn: 'المهمّة الجاية', questWrongItem: 'ما تصلحش هنا!',
+          questWrongArt: 'غالطة، جرّب أداة أخرى!',
+          cats: {
+            klassenzimmer: '🏫 القسم',
+            gemuese: '🥦 الخضرة',
+            obst: '🍎 الغلّة',
+            lebensmittel: '🛒 الماكلة والفريجيدار',
+            alltag: '💬 كلام يومي'
+          }
+        },
+        ps: {
+          tabCards: 'بطاقات', tabBlitz: 'سريع', tabQuest: 'مهمة', tabDict: 'قاموس',
+          langLabel: 'لغة الترجمة (فلسطيني)', catsLabel: 'الأقسام', availLabel: 'المتوفر',
+          countLabel: 'عدد الكلمات', allShort: 'الكل', dirLabel: 'الاتجاه',
+          playBtn: 'ابدأ', exitBtn: 'اطلع', dontKnowBadge: 'ما عرفت', knowBadge: 'عرفتها',
+          showAnswerBtn: 'فرجيني الجواب', dontKnowBtn: 'ما عرفت', knowBtn: 'عرفتها',
+          roundDoneTitle: 'خلصت الجولة!', roundDoneSub: 'خلصت كل الكلمات اللي اخترتها.',
+          attemptsLabel: 'المحاولات', accuracyLabel: 'الدقة', playAgainBtn: 'العب كمان مرة',
+          settingsBtn: 'الإعدادات', nextBtn: 'اللي بعده', searchPh: 'دوّر ع كلمة...',
+          cheatTitle: '💡 طرق سريعة تعرف فيها der / die / das',
+          resetDone: 'انمسح التقدم',
+          questBadge: '🧺 جمّع الأغراض', questSub: 'اختار 3 كلمات مناسبة وحدد الأداة تبعها',
+          nextQuestBtn: 'المهمة الجاية', questWrongItem: 'مش مناسبة هون!',
+          questWrongArt: 'الأداة غلط، جرّب غيرها!',
+          cats: {
+            klassenzimmer: '🏫 الصف',
+            gemuese: '🥦 الخضرة',
+            obst: '🍎 الفواكه',
+            lebensmittel: '🛒 الأكل والثلاجة',
+            alltag: '💬 حكي يومي'
+          }
+        }
+      };
+
+      // === 2. FULL VOCABULARY DATABASE (~178 WORDS & PHRASES FROM ALL PHOTOS) ===
+      const WORDS = [
+        // --- 1. KLASSENZIMMER (44) ---
+        { id: 1, de: 'Tisch', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — мебель часто мужского рода (der Tisch).', tr: { ru: 'стол', uk: 'стіл', en: 'table', fr: 'table', ar: 'طاولة', tn: 'طاولة', ps: 'طاولة' } },
+        { id: 2, de: 'Stuhl', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — стул мужского рода (der Stuhl).', tr: { ru: 'стул', uk: 'стілець', en: 'chair', fr: 'chaise', ar: 'كرسي', tn: 'كرسي', ps: 'كرسي' } },
+        { id: 3, de: 'Kugelschreiber', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — окончания на -er часто мужского рода.', tr: { ru: 'шариковая ручка', uk: 'кулькова ручка', en: 'ballpoint pen', fr: 'stylo à bille', ar: 'قلم حبر جاف', tn: 'ستيلو', ps: 'قلم حبر' } },
+        { id: 4, de: 'Bleistift', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — der Stift (стержень/карандаш).', tr: { ru: 'карандаш', uk: 'олівець', en: 'pencil', fr: 'crayon', ar: 'قلم رصاص', tn: 'قلم رصاص', ps: 'قلم رصاص' } },
+        { id: 5, de: 'Radiergummi', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — ластик в классе (der Radiergummi).', tr: { ru: 'ластик', uk: 'гумка', en: 'eraser', fr: 'gomme', ar: 'ممحاة', tn: 'قومّة / محّاية', ps: 'محّاية' } },
+        { id: 6, de: 'Spitzer', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — приборы на -er (der Spitzer).', tr: { ru: 'точилка', uk: 'точилка', en: 'sharpener', fr: 'taille-crayon', ar: 'مبراة', tn: 'برّاية', ps: 'برّاية' } },
+        { id: 7, de: 'Rucksack', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — от der Sack (мешок).', tr: { ru: 'рюкзак', uk: 'рюкзак', en: 'backpack', fr: 'sac à dos', ar: 'حقيبة ظهر', tn: 'صاك آ دو / محفظة', ps: 'شنتة ظهر' } },
+        { id: 8, de: 'Fernseher', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — приборы на -er (der Fernseher).', tr: { ru: 'телевизор', uk: 'телевізор', en: 'television', fr: 'télévision', ar: 'تلفاز', tn: 'تلفزة', ps: 'تلفزيون' } },
+        { id: 9, de: 'Schrank', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — шкаф мужского рода (der Schrank).', tr: { ru: 'шкаф', uk: 'шафа', en: 'cabinet / wardrobe', fr: 'armoire', ar: 'خزانة', tn: 'خزانة / ماريو', ps: 'خزانة' } },
+        { id: 10, de: 'Marker', art: 'der', cat: 'klassenzimmer', cognate: true, rule: 'der (m.) — окончание -er (der Marker).', tr: { ru: 'маркер', uk: 'маркер', en: 'marker', fr: 'marqueur', ar: 'قلم تحديد', tn: 'ماركور', ps: 'قلم ماركر' } },
+        { id: 11, de: 'Ventilator', art: 'der', cat: 'klassenzimmer', cognate: true, rule: 'der (m.) — приборы на -or всегда der.', tr: { ru: 'вентилятор', uk: 'вентилятор', en: 'fan', fr: 'ventilateur', ar: 'مروحة', tn: 'فونتيلاتور / مروحة', ps: 'مروحة' } },
+        { id: 12, de: 'Wasserhahn', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — от der Hahn.', tr: { ru: 'водопроводный кран', uk: 'водопровідний кран', en: 'water tap / faucet', fr: 'robinet', ar: 'صنبور الماء', tn: 'سبّالة', ps: 'حنفية' } },
+        { id: 13, de: 'Mülleimer', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — от der Eimer (-er).', tr: { ru: 'мусорное ведро', uk: 'сміттєве відро', en: 'trash can', fr: 'poubelle', ar: 'سلة مهملات', tn: 'بُوبال / سطل زبلة', ps: 'سلة زبالة' } },
+        { id: 14, de: 'Lichtschalter', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — приборы на -er (der Schalter).', tr: { ru: 'выключатель', uk: 'вимикач', en: 'light switch', fr: 'interrupteur', ar: 'مفتاح الإضاءة', tn: 'قافلة الضو', ps: 'كبسة الضو' } },
+        { id: 15, de: 'Schwamm', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — губка мужского рода.', tr: { ru: 'губка', uk: 'губка', en: 'sponge', fr: 'éponge', ar: 'إسفنجة', tn: 'بونجة', ps: 'ليفة / إسفنجة' } },
+        { id: 16, de: 'Boden', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — пол (der Boden).', tr: { ru: 'пол', uk: 'підлога', en: 'floor', fr: 'sol', ar: 'أرضية', tn: 'قاعة / أرض', ps: 'أرضية' } },
+        { id: 17, de: 'Stecker', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — приборы на -er (der Stecker).', tr: { ru: 'вилка / штекер', uk: 'вилка / штекер', en: 'plug', fr: 'fiche / prise mâle', ar: 'قابس كهربائي', tn: 'فيشة', ps: 'فيش كهرباء' } },
+        { id: 18, de: 'Besen', art: 'der', cat: 'klassenzimmer', rule: 'der (m.) — метла (der Besen).', tr: { ru: 'метла / веник', uk: 'мітла / віник', en: 'broom', fr: 'balai', ar: 'مكنسة', tn: 'مكنسة', ps: 'مكنسة' } },
+        { id: 19, de: 'Tür', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — дверь женского рода (die Tür).', tr: { ru: 'дверь', uk: 'двері', en: 'door', fr: 'porte', ar: 'باب', tn: 'باب', ps: 'باب' } },
+        { id: 20, de: 'Tafel', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — классная доска (die Tafel).', tr: { ru: 'классная доска', uk: 'класна дошка', en: 'blackboard / board', fr: 'tableau', ar: 'سبورة', tn: 'سبّورة / طابلو', ps: 'لوح' } },
+        { id: 21, de: 'Kreide', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Kreide).', tr: { ru: 'мел', uk: 'крейда', en: 'chalk', fr: 'craie', ar: 'طبشور', tn: 'طباشير', ps: 'طبشورة' } },
+        { id: 22, de: 'Flasche', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Flasche).', tr: { ru: 'бутылка', uk: 'пляшка', en: 'bottle', fr: 'bouteille', ar: 'زجاجة / قارورة', tn: 'دبّوزة', ps: 'قنينة' } },
+        { id: 23, de: 'Tasche', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Tasche).', tr: { ru: 'сумка', uk: 'сумка', en: 'bag', fr: 'sac', ar: 'حقيبة', tn: 'صاك', ps: 'شنتة' } },
+        { id: 24, de: 'Heizung', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — суффикс -ung всегда женского рода.', tr: { ru: 'батарея / отопление', uk: 'батарея / опалення', en: 'heating / radiator', fr: 'chauffage', ar: 'تدفئة', tn: 'شوفاج', ps: 'تدفئة / صوبة' } },
+        { id: 25, de: 'Jacke', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Jacke).', tr: { ru: 'куртка', uk: 'куртка', en: 'jacket', fr: 'veste', ar: 'سترة / معطف', tn: 'فيستة / جاكيت', ps: 'جاكيت' } },
+        { id: 26, de: 'Uhr', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — часы женского рода (die Uhr).', tr: { ru: 'часы', uk: 'годинник', en: 'clock / watch', fr: 'horloge / montre', ar: 'ساعة', tn: 'منقالة / ساعة', ps: 'ساعة' } },
+        { id: 27, de: 'Wand', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — стена женского рода (die Wand).', tr: { ru: 'стена', uk: 'стіна', en: 'wall', fr: 'mur', ar: 'حائط / جدار', tn: 'حيط', ps: 'حيط' } },
+        { id: 28, de: 'Decke', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — окончание -e (die Decke).', tr: { ru: 'потолок / одеяло', uk: 'стеля / ковдра', en: 'ceiling / blanket', fr: 'plafond / couverture', ar: 'سقف / بطانية', tn: 'سقف / غطاء', ps: 'سقف / حرام' } },
+        { id: 29, de: 'Garderobe', art: 'die', cat: 'klassenzimmer', cognate: true, rule: 'die (f.) — окончание -e (die Garderobe).', tr: { ru: 'гардероб / вешалка', uk: 'гардероб / вішалка', en: 'coat rack / wardrobe', fr: 'vestiaire', ar: 'علاقة ملابس', tn: 'علّاقة دبش', ps: 'علّاقة أواعي' } },
+        { id: 30, de: 'Lampe', art: 'die', cat: 'klassenzimmer', cognate: true, rule: 'die (f.) — окончание -e (die Lampe).', tr: { ru: 'лампа', uk: 'лампа', en: 'lamp', fr: 'lampe', ar: 'مصباح', tn: 'لمبة / ضو', ps: 'لمبة' } },
+        { id: 31, de: 'Steckdose', art: 'die', cat: 'klassenzimmer', rule: 'die (f.) — от die Dose (-e).', tr: { ru: 'розетка', uk: 'розетка', en: 'power socket', fr: 'prise électrique', ar: 'مقبس كهرباء', tn: 'بريز', ps: 'إبريز كهرباء' } },
+        { id: 32, de: 'Fenster', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — исключение из -er: das Fenster.', tr: { ru: 'окно', uk: 'вікно', en: 'window', fr: 'fenêtre', ar: 'نافذة', tn: 'شبّاك', ps: 'شبّاك' } },
+        { id: 33, de: 'Mäppchen', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'пенал', uk: 'пенал', en: 'pencil case', fr: 'trousse', ar: 'مقلمة', tn: 'تروس / مقلمة', ps: 'مقلمة' } },
+        { id: 34, de: 'Buch', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — книга среднего рода (das Buch).', tr: { ru: 'книга', uk: 'книга', en: 'book', fr: 'livre', ar: 'كتاب', tn: 'كتاب', ps: 'كتاب' } },
+        { id: 35, de: 'Heft', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — тетрадь (das Heft).', tr: { ru: 'тетрадь', uk: 'зошит', en: 'notebook', fr: 'cahier', ar: 'دفتر', tn: 'كراس', ps: 'دفتر' } },
+        { id: 36, de: 'Regal', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — стеллаж / полка (das Regal).', tr: { ru: 'полка / стеллаж', uk: 'полиця / стелаж', en: 'shelf', fr: 'étagère', ar: 'رف', tn: 'رف', ps: 'رف' } },
+        { id: 37, de: 'Waschbecken', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — от das Becken.', tr: { ru: 'раковина', uk: 'раковина / умивальник', en: 'sink / washbasin', fr: 'lavabo', ar: 'مغسلة', tn: 'لافابو', ps: 'مغسلة' } },
+        { id: 38, de: 'Bild', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — картина / картинка (das Bild).', tr: { ru: 'картина / картинка', uk: 'картина / зображення', en: 'picture / image', fr: 'image / tableau', ar: 'صورة / لوحة', tn: 'تصويرة', ps: 'صورة' } },
+        { id: 39, de: 'Foto', art: 'das', cat: 'klassenzimmer', cognate: true, rule: 'das (n.) — слова на -o (das Foto).', tr: { ru: 'фото', uk: 'фото', en: 'photo', fr: 'photo', ar: 'صورة فوتوغرافية', tn: 'فوطو / تصويرة', ps: 'صورة' } },
+        { id: 40, de: 'Papier', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — бумага (das Papier).', tr: { ru: 'бумага', uk: 'папір', en: 'paper', fr: 'papier', ar: 'ورق', tn: 'ورق / كاغط', ps: 'ورق' } },
+        { id: 41, de: 'Blatt', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — лист бумаги (das Blatt).', tr: { ru: 'лист бумаги', uk: 'аркуш паперу', en: 'sheet of paper', fr: 'feuille', ar: 'ورقة', tn: 'ورقة', ps: 'ورقة' } },
+        { id: 42, de: 'Handy', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — слова на -y (das Handy).', tr: { ru: 'мобильный телефон', uk: 'мобільний телефон', en: 'mobile phone', fr: 'téléphone portable', ar: 'هاتف محمول', tn: 'بورتابل / تليفون', ps: 'خلوي / جوال' } },
+        { id: 43, de: 'Telefon', art: 'das', cat: 'klassenzimmer', cognate: true, rule: 'das (n.) — телефон (das Telefon).', tr: { ru: 'телефон', uk: 'телефон', en: 'telephone', fr: 'téléphone', ar: 'هاتف', tn: 'تليفون', ps: 'تلفون' } },
+        { id: 44, de: 'Lineal', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — линейка (das Lineal).', tr: { ru: 'линейка', uk: 'лінійка', en: 'ruler', fr: 'règle', ar: 'مسطرة', tn: 'مسطرة', ps: 'مسطرة' } },
+
+        // --- 2. GEMÜSE (36) ---
+        { id: 45, de: 'Spitzpaprika', art: 'die', cat: 'gemuese', rule: 'die (f.) — перец женского рода (die Paprika).', tr: { ru: 'острый перец / рамиро', uk: 'гострий перець', en: 'pointed pepper', fr: 'poivron pointu', ar: 'فلفل حار / مدبب', tn: 'فلفل برّ العبيد', ps: 'فلفل حار' } },
+        { id: 46, de: 'Tomate', art: 'die', cat: 'gemuese', cognate: true, rule: 'die (f.) — окончание -e (die Tomate).', tr: { ru: 'помидор', uk: 'помідор', en: 'tomato', fr: 'tomate', ar: 'طماطم', tn: 'طماطم', ps: 'بندورة' } },
+        { id: 47, de: 'Karotte', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Karotte).', tr: { ru: 'морковь', uk: 'морква', en: 'carrot', fr: 'carotte', ar: 'جزر', tn: 'سفنارية', ps: 'جزر' } },
+        { id: 48, de: 'Paprika', art: 'die', cat: 'gemuese', cognate: true, rule: 'die (f.) — перец женского рода (die Paprika).', tr: { ru: 'сладкий перец', uk: 'солодкий перець', en: 'bell pepper', fr: 'poivron', ar: 'فلفل حلو', tn: 'فلفل حلو', ps: 'فليفلة' } },
+        { id: 49, de: 'Zwiebel', art: 'die', cat: 'gemuese', rule: 'die (f.) — репчатый лук (die Zwiebel).', tr: { ru: 'репчатый лук', uk: 'ріпчаста цибуля', en: 'onion', fr: 'oignon', ar: 'بصل', tn: 'بصل', ps: 'بصل' } },
+        { id: 50, de: 'Zucchini', art: 'die', cat: 'gemuese', cognate: true, rule: 'die (f.) — цукини женского рода (die Zucchini).', tr: { ru: 'цукини / кабачок', uk: 'цукіні / кабачок', en: 'zucchini / courgette', fr: 'courgette', ar: 'كوسا', tn: 'قرع أخضر', ps: 'كوسا' } },
+        { id: 51, de: 'Gurke', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Gurke).', tr: { ru: 'огурец', uk: 'огірок', en: 'cucumber', fr: 'concombre', ar: 'خيار', tn: 'فقّوس / خيار', ps: 'خيار' } },
+        { id: 52, de: 'Rote Bete', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Rote Bete).', tr: { ru: 'свёкла', uk: 'буряк', en: 'beetroot', fr: 'betterave', ar: 'شمندر', tn: 'بطراف', ps: 'شمندر' } },
+        { id: 53, de: 'Aubergine', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Aubergine).', tr: { ru: 'баклажан', uk: 'баклажан', en: 'eggplant / aubergine', fr: 'aubergine', ar: 'باذنجان', tn: 'بذنجال', ps: 'باذنجان' } },
+        { id: 54, de: 'Artischocke', art: 'die', cat: 'gemuese', cognate: true, rule: 'die (f.) — окончание -e (die Artischocke).', tr: { ru: 'артишок', uk: 'артишок', en: 'artichoke', fr: 'artichaut', ar: 'خرشوف / أرضي شوكي', tn: 'قنّارية', ps: 'أرضي شوكي' } },
+        { id: 55, de: 'Pastinake', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Pastinake).', tr: { ru: 'пастернак', uk: 'пастернак', en: 'parsnip', fr: 'panais', ar: 'جزر أبيض', tn: 'لفت أبيض', ps: 'جزر أبيض' } },
+        { id: 56, de: 'Linse', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Linse).', tr: { ru: 'чечевица', uk: 'сочевиця', en: 'lentil', fr: 'lentille', ar: 'عدس', tn: 'عدس', ps: 'عدس' } },
+        { id: 57, de: 'Erbse', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Erbse).', tr: { ru: 'горох', uk: 'горох', en: 'pea', fr: 'petit pois', ar: 'بازلاء', tn: 'جلبانة', ps: 'بازيلا' } },
+        { id: 58, de: 'Bohne', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Bohne).', tr: { ru: 'фасоль', uk: 'квасоля', en: 'bean', fr: 'haricot', ar: 'فاصولياء', tn: 'لوبيا', ps: 'فاصوليا' } },
+        { id: 59, de: 'grüne Bohne', art: 'die', cat: 'gemuese', rule: 'die (f.) — от die Bohne (-e).', tr: { ru: 'стручковая фасоль', uk: 'стручкова квасоля', en: 'green bean', fr: 'haricot vert', ar: 'فاصولياء خضراء', tn: 'لوبيا خضراء', ps: 'فاصوليا خضراء' } },
+        { id: 60, de: 'Kartoffel', art: 'die', cat: 'gemuese', rule: 'die (f.) — картофель женского рода.', tr: { ru: 'картофель', uk: 'картопля', en: 'potato', fr: 'pomme de terre', ar: 'بطاطس', tn: 'بطاطا', ps: 'بطاطا' } },
+        { id: 61, de: 'Petersilie', art: 'die', cat: 'gemuese', rule: 'die (f.) — окончание -e (die Petersilie).', tr: { ru: 'петрушка', uk: 'петрушка', en: 'parsley', fr: 'persil', ar: 'بقدونس', tn: 'معدنوس', ps: 'بقدونس' } },
+        { id: 62, de: 'Kopfsalat', art: 'der', cat: 'gemuese', rule: 'der (m.) — салат мужского рода (der Salat).', tr: { ru: 'кочанный салат', uk: 'качанний салат', en: 'head lettuce', fr: 'laitue', ar: 'خس', tn: 'سلاطة خضراء / خس', ps: 'خس' } },
+        { id: 63, de: 'Kohlrabi', art: 'der', cat: 'gemuese', rule: 'der (m.) — вся капуста (Kohl) мужского рода.', tr: { ru: 'кольраби', uk: 'кольрабі', en: 'kohlrabi', fr: 'chou-rave', ar: 'كرنب ساقي', tn: 'كرنب', ps: 'ملفوف ساقي' } },
+        { id: 64, de: 'Lauch', art: 'der', cat: 'gemuese', rule: 'der (m.) — весь лук на -lauch мужского рода.', tr: { ru: 'лук-порей', uk: 'цибуля-порей', en: 'leek', fr: 'poireau', ar: 'كراث', tn: 'بورو', ps: 'كراث' } },
+        { id: 65, de: 'Mais', art: 'der', cat: 'gemuese', rule: 'der (m.) — кукуруза мужского рода.', tr: { ru: 'кукуруза', uk: 'кукурудза', en: 'corn', fr: 'maïs', ar: 'ذرة', tn: 'سبول / ذرة', ps: 'ذرة' } },
+        { id: 66, de: 'Knoblauch', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -lauch всегда der.', tr: { ru: 'чеснок', uk: 'часник', en: 'garlic', fr: 'ail', ar: 'ثوم', tn: 'ثوم', ps: 'توم' } },
+        { id: 67, de: 'Fenchel', art: 'der', cat: 'gemuese', rule: 'der (m.) — фенхель мужского рода.', tr: { ru: 'фенхель', uk: 'фенхель', en: 'fennel', fr: 'fenouil', ar: 'شمر', tn: 'بسباس', ps: 'شومر' } },
+        { id: 68, de: 'Kürbis', art: 'der', cat: 'gemuese', rule: 'der (m.) — исключение среди овощей: der Kürbis.', tr: { ru: 'тыква', uk: 'гарбуз', en: 'pumpkin', fr: 'citrouille', ar: 'يقطين / قرع', tn: 'قرع أحمر', ps: 'قرع / يقطين' } },
+        { id: 69, de: 'Rosenkohl', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -kohl всегда der.', tr: { ru: 'брюссельская капуста', uk: 'брюссельська капуста', en: 'Brussels sprouts', fr: 'choux de Bruxelles', ar: 'كرنب بروكسل', tn: 'كرنب صغير', ps: 'ملفوف صغير' } },
+        { id: 70, de: 'Spinat', art: 'der', cat: 'gemuese', cognate: true, rule: 'der (m.) — шпинат мужского рода.', tr: { ru: 'шпинат', uk: 'шпинат', en: 'spinach', fr: 'épinards', ar: 'سبانخ', tn: 'سبناخ', ps: 'سبانخ' } },
+        { id: 71, de: 'Mangold', art: 'der', cat: 'gemuese', rule: 'der (m.) — мангольд мужского рода.', tr: { ru: 'мангольд', uk: 'мангольд', en: 'Swiss chard', fr: 'blette', ar: 'سلق', tn: 'سلق', ps: 'سلق' } },
+        { id: 72, de: 'Sellerie', art: 'der', cat: 'gemuese', rule: 'der (m.) — сельдерей мужского рода.', tr: { ru: 'сельдерей', uk: 'селера', en: 'celery', fr: 'céleri', ar: 'كرفس', tn: 'كرافس', ps: 'كرفس' } },
+        { id: 73, de: 'Weißkohl', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -kohl всегда der.', tr: { ru: 'белокочанная капуста', uk: 'білокачанна капуста', en: 'white cabbage', fr: 'chou blanc', ar: 'ملفوف أبيض', tn: 'كرنب أبيض', ps: 'ملفوف أبيض' } },
+        { id: 74, de: 'Wirsing', art: 'der', cat: 'gemuese', rule: 'der (m.) — савойская капуста (der Wirsing).', tr: { ru: 'савойская капуста', uk: 'савойська капуста', en: 'savoy cabbage', fr: 'chou frisé', ar: 'ملفوف مجعد', tn: 'كرنب', ps: 'ملفوف' } },
+        { id: 75, de: 'Blumenkohl', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -kohl всегда der.', tr: { ru: 'цветная капуста', uk: 'цвітна капуста', en: 'cauliflower', fr: 'chou-fleur', ar: 'قرنبيط', tn: 'بروكلو أبيض / شوفلور', ps: 'زهرة' } },
+        { id: 76, de: 'Chinakohl', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -kohl всегда der.', tr: { ru: 'пекинская капуста', uk: 'пекінська капуста', en: 'Chinese cabbage', fr: 'chou chinois', ar: 'ملفوف صيني', tn: 'كرنب صيني', ps: 'ملفوف صيني' } },
+        { id: 77, de: 'Brokkoli', art: 'der', cat: 'gemuese', cognate: true, rule: 'der (m.) — брокколи мужского рода.', tr: { ru: 'брокколи', uk: 'броколі', en: 'broccoli', fr: 'brocoli', ar: 'بروكلي', tn: 'بروكلو أخضر', ps: 'بروكلي' } },
+        { id: 78, de: 'Schnittlauch', art: 'der', cat: 'gemuese', rule: 'der (m.) — корень -lauch всегда der.', tr: { ru: 'зелёный лук', uk: 'зелена цибуля', en: 'chives', fr: 'ciboulette', ar: 'ثوم معمر / بصل أخضر', tn: 'بصل أخضر', ps: 'بصل أخضر' } },
+        { id: 79, de: 'Dill', art: 'der', cat: 'gemuese', rule: 'der (m.) — укроп мужского рода (der Dill).', tr: { ru: 'укроп', uk: 'кріп', en: 'dill', fr: 'aneth', ar: 'شبت', tn: 'بسباس أخضر / شبت', ps: 'شبت / جرادة' } },
+        { id: 80, de: 'Radieschen', art: 'das', cat: 'gemuese', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'редис', uk: 'редиска', en: 'radish', fr: 'radis', ar: 'فجل', tn: 'فجل', ps: 'فجل' } },
+
+        // --- 3. OBST (36) ---
+        { id: 81, de: 'Pflaume', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Pflaume).', tr: { ru: 'слива', uk: 'слива', en: 'plum', fr: 'prune', ar: 'برقوق', tn: 'عوينة', ps: 'خوخ / برقوق' } },
+        { id: 82, de: 'Birne', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Birne).', tr: { ru: 'груша', uk: 'груша', en: 'pear', fr: 'poire', ar: 'كمثرى', tn: 'إنجاص', ps: 'إجاص' } },
+        { id: 83, de: 'Banane', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Banane).', tr: { ru: 'банан', uk: 'банан', en: 'banana', fr: 'banane', ar: 'موز', tn: 'بنان / موز', ps: 'موز' } },
+        { id: 84, de: 'Traube', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Traube).', tr: { ru: 'виноград', uk: 'виноград', en: 'grape', fr: 'raisin', ar: 'عنب', tn: 'عنب', ps: 'عنب' } },
+        { id: 85, de: 'Mango', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — экзотические фрукты женского рода.', tr: { ru: 'манго', uk: 'манго', en: 'mango', fr: 'mangue', ar: 'مانجو', tn: 'مانغو', ps: 'مانجا' } },
+        { id: 86, de: 'Papaya', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — папайя женского рода.', tr: { ru: 'папайя', uk: 'папая', en: 'papaya', fr: 'papaye', ar: 'بابايا', tn: 'بابايا', ps: 'بابايا' } },
+        { id: 87, de: 'Quitte', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Quitte).', tr: { ru: 'айва', uk: 'айва', en: 'quince', fr: 'coing', ar: 'سفرجل', tn: 'سفرجل', ps: 'سفرجل' } },
+        { id: 88, de: 'Orange', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Orange).', tr: { ru: 'апельсин', uk: 'апельсин', en: 'orange', fr: 'orange', ar: 'برتقال', tn: 'برقدان', ps: 'برتقال' } },
+        { id: 89, de: 'Mandarine', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Mandarine).', tr: { ru: 'мандарин', uk: 'мандарин', en: 'mandarin', fr: 'mandarine', ar: 'يوسفي', tn: 'مندرينة', ps: 'كلمنتينا / مندلينا' } },
+        { id: 90, de: 'Kiwi', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — киви женского рода (die Kiwi).', tr: { ru: 'киви', uk: 'ківі', en: 'kiwi', fr: 'kiwi', ar: 'كيوي', tn: 'كيوي', ps: 'كيوي' } },
+        { id: 91, de: 'Aprikose', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Aprikose).', tr: { ru: 'абрикос', uk: 'абрикос', en: 'apricot', fr: 'abricot', ar: 'مشمش', tn: 'مشماش', ps: 'مشمش' } },
+        { id: 92, de: 'Kaki', art: 'die', cat: 'obst', rule: 'die (f.) — хурма женского рода (die Kaki).', tr: { ru: 'хурма', uk: 'хурма', en: 'persimmon', fr: 'kaki', ar: 'كاكي', tn: 'كاكي', ps: 'كاكا' } },
+        { id: 93, de: 'Physalis', art: 'die', cat: 'obst', rule: 'die (f.) — физалис женского рода.', tr: { ru: 'физалис', uk: 'фізаліс', en: 'physalis', fr: 'physalis', ar: 'حرنكش', tn: 'حرنكش', ps: 'حرنكش' } },
+        { id: 94, de: 'Grapefruit', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — цитрусовые женского рода.', tr: { ru: 'грейпфрут', uk: 'грейпфрут', en: 'grapefruit', fr: 'pamplemousse', ar: 'جريب فروت', tn: 'بومبلموس', ps: 'بوملي / جريب فروت' } },
+        { id: 95, de: 'Zitrone', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Zitrone).', tr: { ru: 'лимон', uk: 'лимон', en: 'lemon', fr: 'citron', ar: 'ليمون', tn: 'قارص', ps: 'ليمون' } },
+        { id: 96, de: 'Limette', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Limette).', tr: { ru: 'лайм', uk: 'лайм', en: 'lime', fr: 'citron vert', ar: 'ليمون أخضر', tn: 'قارص أخضر', ps: 'ليمون أخضر' } },
+        { id: 97, de: 'Kirsche', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Kirsche).', tr: { ru: 'вишня / черешня', uk: 'вишня / черешня', en: 'cherry', fr: 'cerise', ar: 'كرز', tn: 'حبّ الملوك', ps: 'كرز' } },
+        { id: 98, de: 'Erdbeere', art: 'die', cat: 'obst', rule: 'die (f.) — все ягоды на -beere женского рода.', tr: { ru: 'клубника', uk: 'полуниця', en: 'strawberry', fr: 'fraise', ar: 'فراولة', tn: 'فراز', ps: 'فراولة' } },
+        { id: 99, de: 'Himbeere', art: 'die', cat: 'obst', rule: 'die (f.) — все ягоды на -beere женского рода.', tr: { ru: 'малина', uk: 'малина', en: 'raspberry', fr: 'framboise', ar: 'توت العليق', tn: 'فرامبواز', ps: 'توت أحمر' } },
+        { id: 100, de: 'Heidelbeere', art: 'die', cat: 'obst', rule: 'die (f.) — все ягоды на -beere женского рода.', tr: { ru: 'черника / голубика', uk: 'чорниця / лохина', en: 'blueberry', fr: 'myrtille', ar: 'توت أزرق', tn: 'توت أزرق', ps: 'توت أزرق' } },
+        { id: 101, de: 'Johannisbeere', art: 'die', cat: 'obst', rule: 'die (f.) — все ягоды на -beere женского рода.', tr: { ru: 'смородина', uk: 'смородина', en: 'currant', fr: 'groseille', ar: 'كشمش', tn: 'كشمش', ps: 'كشمش' } },
+        { id: 102, de: 'Walnuss', art: 'die', cat: 'obst', rule: 'die (f.) — все орехи на -nuss женского рода.', tr: { ru: 'грецкий орех', uk: 'волоський горіх', en: 'walnut', fr: 'noix', ar: 'جوز', tn: 'زوزة / جوز', ps: 'جوز / عين جمل' } },
+        { id: 103, de: 'Feige', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Feige).', tr: { ru: 'инжир', uk: 'інжир', en: 'fig', fr: 'figue', ar: 'تين', tn: 'كرموس', ps: 'تين' } },
+        { id: 104, de: 'Ananas', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — ананас женского рода (die Ananas).', tr: { ru: 'ананас', uk: 'ананас', en: 'pineapple', fr: 'ananas', ar: 'أناناس', tn: 'أناناس', ps: 'أناناس' } },
+        { id: 105, de: 'Avocado', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — авокадо женского рода (die Avocado).', tr: { ru: 'авокадо', uk: 'авокадо', en: 'avocado', fr: 'avocat', ar: 'أفوكادو', tn: 'أفوكا', ps: 'أفوكادو' } },
+        { id: 106, de: 'Honigmelone', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Honigmelone).', tr: { ru: 'дыня', uk: 'диня', en: 'honeydew melon', fr: 'melon', ar: 'شمام', tn: 'بطّيخ أصفر', ps: 'شمام' } },
+        { id: 107, de: 'Wassermelone', art: 'die', cat: 'obst', rule: 'die (f.) — окончание -e (die Wassermelone).', tr: { ru: 'арбуз', uk: 'кавун', en: 'watermelon', fr: 'pastèque', ar: 'بطيخ', tn: 'دلّاع', ps: 'بطيخ' } },
+        { id: 108, de: 'Pistazie', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Pistazie).', tr: { ru: 'фисташка', uk: 'фісташка', en: 'pistachio', fr: 'pistache', ar: 'فستق حلبي', tn: 'فستق', ps: 'فستق حلبي' } },
+        { id: 109, de: 'Haselnuss', art: 'die', cat: 'obst', rule: 'die (f.) — все орехи на -nuss женского рода.', tr: { ru: 'фундук', uk: 'фундук', en: 'hazelnut', fr: 'noisette', ar: 'بندق', tn: 'بوفريوة', ps: 'بندق' } },
+        { id: 110, de: 'Mandel', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — миндаль женского рода (die Mandel).', tr: { ru: 'миндаль', uk: 'мигдаль', en: 'almond', fr: 'amande', ar: 'لوز', tn: 'لوز', ps: 'لوز' } },
+        { id: 111, de: 'Kastanie', art: 'die', cat: 'obst', cognate: true, rule: 'die (f.) — окончание -e (die Kastanie).', tr: { ru: 'каштан', uk: 'каштан', en: 'chestnut', fr: 'châtaigne', ar: 'كستناء', tn: 'قسطل', ps: 'كستناء' } },
+        { id: 112, de: 'Erdnuss', art: 'die', cat: 'obst', rule: 'die (f.) — все орехи на -nuss женского рода.', tr: { ru: 'арахис', uk: 'арахіс', en: 'peanut', fr: 'cacahuète', ar: 'فول سوداني', tn: 'كاكاوية', ps: 'فستق سوداني' } },
+        { id: 113, de: 'Kokosnuss', art: 'die', cat: 'obst', rule: 'die (f.) — все орехи на -nuss женского рода.', tr: { ru: 'кокос', uk: 'кокос', en: 'coconut', fr: 'noix de coco', ar: 'جوز الهند', tn: 'نوادكوكو', ps: 'جوز هند' } },
+        { id: 114, de: 'Apfel', art: 'der', cat: 'obst', rule: 'der (m.) — исключение среди фруктов: der Apfel.', tr: { ru: 'яблоко', uk: 'яблуко', en: 'apple', fr: 'pomme', ar: 'تفاح', tn: 'تفّاح', ps: 'تفاح' } },
+        { id: 115, de: 'Granatapfel', art: 'der', cat: 'obst', rule: 'der (m.) — от der Apfel -> der Granatapfel.', tr: { ru: 'гранат', uk: 'гранат', en: 'pomegranate', fr: 'grenade', ar: 'رمان', tn: 'رمّان', ps: 'رمان' } },
+        { id: 116, de: 'Pfirsich', art: 'der', cat: 'obst', rule: 'der (m.) — исключение среди фруктов: der Pfirsich.', tr: { ru: 'персик', uk: 'персик', en: 'peach', fr: 'pêche', ar: 'خوخ / دراق', tn: 'خوخ', ps: 'درّاق' } },
+
+        // --- 4. LEBENSMITTEL & KÜHLSCHRANK (53) ---
+        { id: 117, de: 'Fleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — мясо среднего рода (das Fleisch).', tr: { ru: 'мясо', uk: 'м’ясо', en: 'meat', fr: 'viande', ar: 'لحم', tn: 'لحم', ps: 'لحمة' } },
+        { id: 118, de: 'Wurst', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — колбаса женского рода (die Wurst).', tr: { ru: 'колбаса / сосиска', uk: 'ковбаса', en: 'sausage', fr: 'saucisse', ar: 'سجق / نقانق', tn: 'مرقاز / سلامي', ps: 'سجق / مرتديلا' } },
+        { id: 119, de: 'Würstchen', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'сосиска', uk: 'сосиска', en: 'small sausage / frankfurter', fr: 'saucisse', ar: 'نقانق صغيرة', tn: 'نقانق', ps: 'نقانق' } },
+        { id: 120, de: 'Hackfleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Fleisch -> das Hackfleisch.', tr: { ru: 'фарш', uk: 'фарш', en: 'minced meat', fr: 'viande hachée', ar: 'لحم مفروم', tn: 'لحم مفروم', ps: 'لحمة مفرومة' } },
+        { id: 121, de: 'Hähnchen', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'курица', uk: 'курка', en: 'chicken', fr: 'poulet', ar: 'دجاج', tn: 'دجاج', ps: 'دجاج' } },
+        { id: 122, de: 'Rindfleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Fleisch -> das Rindfleisch.', tr: { ru: 'говядина', uk: 'яловичина', en: 'beef', fr: 'bœuf', ar: 'لحم بقري', tn: 'لحم بقري', ps: 'لحمة عجل / بقري' } },
+        { id: 123, de: 'Kalbfleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Fleisch -> das Kalbfleisch.', tr: { ru: 'телятина', uk: 'телятина', en: 'veal', fr: 'veau', ar: 'لحم عجل', tn: 'لحم علوش / عجل', ps: 'لحمة عجل' } },
+        { id: 124, de: 'Pute', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Pute).', tr: { ru: 'индейка', uk: 'індичка', en: 'turkey', fr: 'dinde', ar: 'ديك رومي', tn: 'داند / ديك رومي', ps: 'حبش / ديك رومي' } },
+        { id: 125, de: 'Lammfleisch', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Fleisch -> das Lammfleisch.', tr: { ru: 'баранина', uk: 'баранина', en: 'lamb', fr: 'agneau', ar: 'لحم ضأن', tn: 'لحم علوش', ps: 'لحمة خروف' } },
+        { id: 126, de: 'Milch', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — молоко женского рода (die Milch).', tr: { ru: 'молоко', uk: 'молоко', en: 'milk', fr: 'lait', ar: 'حليب', tn: 'حليب', ps: 'حليب' } },
+        { id: 127, de: 'Käse', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — исключение на -e: сыр — der Käse.', tr: { ru: 'сыр', uk: 'сир', en: 'cheese', fr: 'fromage', ar: 'جبن', tn: 'جبن', ps: 'جبنة' } },
+        { id: 128, de: 'Zucker', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — сахар мужского рода (der Zucker).', tr: { ru: 'сахар', uk: 'цукор', en: 'sugar', fr: 'sucre', ar: 'سكر', tn: 'سكّر', ps: 'سكّر' } },
+        { id: 129, de: 'Wein', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — напитки и алкоголь (кроме пива) — der.', tr: { ru: 'вино', uk: 'вино', en: 'wine', fr: 'vin', ar: 'نبيذ', tn: 'شراب / نبيذ', ps: 'نبيذ' } },
+        { id: 130, de: 'Kaffee', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — кофе мужского рода (der Kaffee).', tr: { ru: 'кофе', uk: 'кава', en: 'coffee', fr: 'café', ar: 'قهوة', tn: 'قهوة', ps: 'قهوة' } },
+        { id: 131, de: 'Tee', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — чай мужского рода (der Tee).', tr: { ru: 'чай', uk: 'чай', en: 'tea', fr: 'thé', ar: 'شاي', tn: 'تاي', ps: 'شاي' } },
+        { id: 132, de: 'Saft', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — сок мужского рода (der Saft).', tr: { ru: 'сок', uk: 'сік', en: 'juice', fr: 'jus', ar: 'عصير', tn: 'عصير / جو', ps: 'عصير' } },
+        { id: 133, de: 'Kuchen', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — пирог / кекс (der Kuchen).', tr: { ru: 'пирог / кекс', uk: 'пиріг / кекс', en: 'cake', fr: 'gâteau', ar: 'كعكة', tn: 'قاطو', ps: 'كيكة' } },
+        { id: 134, de: 'Fisch', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — рыба мужского рода (der Fisch).', tr: { ru: 'рыба', uk: 'риба', en: 'fish', fr: 'poisson', ar: 'سمك', tn: 'حوت', ps: 'سمك' } },
+        { id: 135, de: 'Reis', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — рис мужского рода (der Reis).', tr: { ru: 'рис', uk: 'рис', en: 'rice', fr: 'riz', ar: 'أرز', tn: 'روز', ps: 'رز' } },
+        { id: 136, de: 'Joghurt', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — йогурт (der Joghurt).', tr: { ru: 'йогурт', uk: 'йогурт', en: 'yogurt', fr: 'yaourt', ar: 'زبادي', tn: 'ياغورت', ps: 'لبن / زبادي' } },
+        { id: 137, de: 'Liter', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — единица объёма (der Liter).', tr: { ru: 'литр', uk: 'літр', en: 'liter', fr: 'litre', ar: 'لتر', tn: 'إيترا / لتر', ps: 'لتر' } },
+        { id: 138, de: 'Kasten', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — ящик напитков (der Kasten).', tr: { ru: 'ящик (напитков)', uk: 'ящик (напоїв)', en: 'crate / box', fr: 'caisse / casier', ar: 'صندوق مشروبات', tn: 'صندوق', ps: 'صندوق' } },
+        { id: 139, de: 'Becher', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — окончание -er (der Becher).', tr: { ru: 'стаканчик / баночка', uk: 'стаканчик / баночка', en: 'cup / tub', fr: 'gobelet / pot', ar: 'كوب / علبة', tn: 'حكّة / كاس', ps: 'كاسة / علبة' } },
+        { id: 140, de: 'Preis', art: 'der', cat: 'lebensmittel', rule: 'der (m.) — цена мужского рода (der Preis).', tr: { ru: 'цена', uk: 'ціна', en: 'price', fr: 'prix', ar: 'سعر', tn: 'سوم', ps: 'سعر' } },
+        { id: 141, de: 'Supermarkt', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — от der Markt.', tr: { ru: 'супермаркет', uk: 'супермаркет', en: 'supermarket', fr: 'supermarché', ar: 'سوبر ماركت', tn: 'سوبيرمارشي / مغازة', ps: 'سوبرماركت' } },
+        { id: 142, de: 'Euro', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — валюта (der Euro).', tr: { ru: 'евро', uk: 'євро', en: 'euro', fr: 'euro', ar: 'يورو', tn: 'أورو', ps: 'يورو' } },
+        { id: 143, de: 'Cent', art: 'der', cat: 'lebensmittel', cognate: true, rule: 'der (m.) — монета (der Cent).', tr: { ru: 'цент', uk: 'цент', en: 'cent', fr: 'centime', ar: 'سنت', tn: 'سنتيم', ps: 'سنت' } },
+        { id: 144, de: 'Butter', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — масло женского рода (die Butter).', tr: { ru: 'сливочное масло', uk: 'вершкове масло', en: 'butter', fr: 'beurre', ar: 'زبدة', tn: 'زبدة', ps: 'زبدة' } },
+        { id: 145, de: 'Sahne', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Sahne).', tr: { ru: 'сливки', uk: 'вершки', en: 'cream', fr: 'crème', ar: 'قشطة / كريمة', tn: 'كريم فريش', ps: 'كريمة / قشطة' } },
+        { id: 146, de: 'Schokolade', art: 'die', cat: 'lebensmittel', cognate: true, rule: 'die (f.) — окончание -e (die Schokolade).', tr: { ru: 'шоколад', uk: 'шоколад', en: 'chocolate', fr: 'chocolat', ar: 'شوكولاتة', tn: 'شوكلاتة', ps: 'شوكولاتة' } },
+        { id: 147, de: 'Torte', art: 'die', cat: 'lebensmittel', cognate: true, rule: 'die (f.) — окончание -e (die Torte).', tr: { ru: 'торт', uk: 'торт', en: 'layer cake / tart', fr: 'tarte / gâteau', ar: 'تورتة', tn: 'تارت / قاطو', ps: 'تورتة / جاتوه' } },
+        { id: 148, de: 'Scheibe', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Scheibe).', tr: { ru: 'ломтик / кусочек', uk: 'скибочка', en: 'slice', fr: 'tranche', ar: 'شريحة', tn: 'طرونش / شريحة', ps: 'شرحة' } },
+        { id: 149, de: 'Dose', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Dose).', tr: { ru: 'жестяная банка / коробка', uk: 'бляшанка / коробка', en: 'can / tin / box', fr: 'boîte / canette', ar: 'علبة معدنية', tn: 'حكّة', ps: 'علبة' } },
+        { id: 150, de: 'Packung', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — суффикс -ung всегда женского рода.', tr: { ru: 'упаковка / пачка', uk: 'упаковка / пачка', en: 'pack / package', fr: 'paquet', ar: 'عبوة / علبة', tn: 'باكو', ps: 'باكيت / علبة' } },
+        { id: 151, de: 'Kiste', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — окончание -e (die Kiste).', tr: { ru: 'ящик / коробка', uk: 'ящик / коробка', en: 'crate / box', fr: 'caisse', ar: 'صندوق', tn: 'صندوق', ps: 'صندوق' } },
+        { id: 152, de: 'Bäckerei', art: 'die', cat: 'lebensmittel', rule: 'die (f.) — суффикс -ei всегда женского рода.', tr: { ru: 'пекарня / булочная', uk: 'пекарня', en: 'bakery', fr: 'boulangerie', ar: 'مخبز', tn: 'كوشة / مخبزة', ps: 'مخبز' } },
+        { id: 153, de: 'Obst', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — собирательное «фрукты» — das Obst.', tr: { ru: 'фрукты', uk: 'фрукти', en: 'fruit', fr: 'fruits', ar: 'فواكه', tn: 'غلّة', ps: 'فواكه' } },
+        { id: 154, de: 'Gemüse', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — приставка Ge- часто средний род.', tr: { ru: 'овощи', uk: 'овочі', en: 'vegetables', fr: 'légumes', ar: 'خضروات', tn: 'خضرة', ps: 'خضرة' } },
+        { id: 155, de: 'Salz', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — соль среднего рода (das Salz).', tr: { ru: 'соль', uk: 'сіль', en: 'salt', fr: 'sel', ar: 'ملح', tn: 'ملح', ps: 'ملح' } },
+        { id: 156, de: 'Wasser', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — вода среднего рода (das Wasser).', tr: { ru: 'вода', uk: 'вода', en: 'water', fr: 'eau', ar: 'ماء', tn: 'ماء', ps: 'ميّ' } },
+        { id: 157, de: 'Bier', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — пиво среднего рода (das Bier).', tr: { ru: 'пиво', uk: 'пиво', en: 'beer', fr: 'bière', ar: 'بيرة', tn: 'بيرة', ps: 'بيرة' } },
+        { id: 158, de: 'Mehl', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — мука среднего рода (das Mehl).', tr: { ru: 'мука', uk: 'борошно', en: 'flour', fr: 'farine', ar: 'دقيق / طحين', tn: 'فرينة', ps: 'طحين' } },
+        { id: 159, de: 'Ei', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — яйцо среднего рода (das Ei).', tr: { ru: 'яйцо', uk: 'яйце', en: 'egg', fr: 'œuf', ar: 'بيضة', tn: 'عظمة', ps: 'بيضة' } },
+        { id: 160, de: 'Brot', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — хлеб среднего рода (das Brot).', tr: { ru: 'хлеб', uk: 'хліб', en: 'bread', fr: 'pain', ar: 'خبز', tn: 'خبز', ps: 'خبز' } },
+        { id: 161, de: 'Brötchen', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — суффикс -chen всегда средний род.', tr: { ru: 'булочка', uk: 'булочка', en: 'bread roll', fr: 'petit pain', ar: 'خبز صغير', tn: 'خبيزة', ps: 'خبزة صغيرة' } },
+        { id: 162, de: 'Kilogramm', art: 'das', cat: 'lebensmittel', cognate: true, rule: 'das (n.) — меры веса (das Kilogramm).', tr: { ru: 'килограмм', uk: 'кілограм', en: 'kilogram', fr: 'kilogramme', ar: 'كيلوغرام', tn: 'كيلو', ps: 'كيلو' } },
+        { id: 163, de: 'Gramm', art: 'das', cat: 'lebensmittel', cognate: true, rule: 'das (n.) — меры веса (das Gramm).', tr: { ru: 'грамм', uk: 'грам', en: 'gram', fr: 'gramme', ar: 'غرام', tn: 'غرام', ps: 'غرام' } },
+        { id: 164, de: 'Pfund', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — фунт 500 г (das Pfund).', tr: { ru: 'фунт (500 г)', uk: 'фунт (500 г)', en: 'pound (500g)', fr: 'livre (500g)', ar: 'رطل (500 غ)', tn: 'رطل', ps: 'رطل' } },
+        { id: 165, de: 'Stück', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — штука / кусок (das Stück).', tr: { ru: 'штука / кусок', uk: 'штука / шматок', en: 'piece', fr: 'morceau / pièce', ar: 'قطعة / حبة', tn: 'طريف / كعبة', ps: 'حبة / قطعة' } },
+        { id: 166, de: 'Glas', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — стакан / банка (das Glas).', tr: { ru: 'стакан / стеклянная банка', uk: 'склянка / скляна банка', en: 'glass / jar', fr: 'verre / bocal', ar: 'كأس / مرطبان', tn: 'كاس / دبّوزة بلّار', ps: 'كاسة / مرطبان' } },
+        { id: 167, de: 'Sonderangebot', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — от das Angebot.', tr: { ru: 'акция / спецпредложение', uk: 'акція / спецпропозиція', en: 'special offer / sale', fr: 'offre spéciale / promo', ar: 'عرض خاص / تخفيض', tn: 'برومو / عرض خاص', ps: 'عرض خاص / تنزيلات' } },
+        { id: 168, de: 'Geld', art: 'das', cat: 'lebensmittel', rule: 'das (n.) — деньги среднего рода (das Geld).', tr: { ru: 'деньги', uk: 'гроші', en: 'money', fr: 'argent', ar: 'نقود / مال', tn: 'فلوس', ps: 'مصاري' } },
+        { id: 169, de: 'Lebensmittel', art: 'die', cat: 'lebensmittel', rule: 'die (Pl.) — обычно мн. ч. (die Lebensmittel).', tr: { ru: 'продукты питания', uk: 'продукти харчування', en: 'groceries / food', fr: 'produits alimentaires', ar: 'مواد غذائية', tn: 'قضية / ماكلة', ps: 'مواد غذائية / أغراض' } },
+
+        // --- 5. ALLTAG & AUSDRÜCKE (9) ---
+        { id: 170, de: 'Seife', art: 'die', cat: 'alltag', rule: 'die (f.) — окончание -e (die Seife).', tr: { ru: 'мыло', uk: 'мило', en: 'soap', fr: 'savon', ar: 'صابون', tn: 'صابون', ps: 'صابون' } },
+        { id: 171, de: 'Schnee', art: 'der', cat: 'alltag', rule: 'der (m.) — осадки (der Schnee).', tr: { ru: 'снег', uk: 'сніг', en: 'snow', fr: 'neige', ar: 'ثلج', tn: 'ثلج', ps: 'تلج' } },
+        { id: 172, de: 'Schneeball', art: 'der', cat: 'alltag', rule: 'der (m.) — от der Ball (мяч / ком).', tr: { ru: 'снежок (ком снега)', uk: 'сніжка', en: 'snowball', fr: 'boule de neige', ar: 'كرة ثلج', tn: 'كورة ثلج', ps: 'كرة تلج' } },
+        { id: 173, de: 'Es schneit', art: 'phrase', cat: 'alltag', rule: 'Безличный глагол погоды: schneien.', tr: { ru: 'идёт снег', uk: 'іде сніг', en: 'it is snowing', fr: 'il neige', ar: 'إنها تثلج', tn: 'الدنيا تثلّج', ps: 'الدنيا بتتلج' } },
+        { id: 174, de: 'Es regnet', art: 'phrase', cat: 'alltag', rule: 'Безличный глагол погоды: regnen.', tr: { ru: 'идёт дождь', uk: 'іде дощ', en: 'it is raining', fr: 'il pleut', ar: 'إنها تمطر', tn: 'الدنيا تصبّ في المطر', ps: 'الدنيا بتشتّي' } },
+        { id: 175, de: 'Was möchtest du?', art: 'phrase', cat: 'alltag', rule: 'Вежливая форма möchte + глагол в конце.', tr: { ru: 'Чего бы ты хотел?', uk: 'Чого б ти хотів?', en: 'What would you like?', fr: 'Que voudrais-tu ?', ar: 'ماذا تود؟', tn: 'شنوّة تحبّ؟', ps: 'شو بتحب / بدك؟' } },
+        { id: 176, de: 'brauchen', art: 'phrase', cat: 'alltag', rule: 'Глагол «нуждаться» (+ Akkusativ).', tr: { ru: 'нуждаться / требоваться', uk: 'потребувати', en: 'to need', fr: 'avoir besoin de', ar: 'يحتاج', tn: 'يستحقّ / يحتاج', ps: 'يحتاج' } },
+        { id: 177, de: 'vielleicht', art: 'phrase', cat: 'alltag', rule: 'Наречие: может быть / возможно.', tr: { ru: 'может быть / возможно', uk: 'можливо / мабуть', en: 'maybe / perhaps', fr: 'peut-être', ar: 'ربما', tn: 'يمكّن', ps: 'يمكن' } },
+        { id: 178, de: 'Ich habe zwei Kinder.', art: 'phrase', cat: 'alltag', rule: 'Глагол (habe) всегда на 2-м месте.', tr: { ru: 'У меня двое детей.', uk: 'У мене двоє дітей.', en: 'I have two children.', fr: 'J’ai deux enfants.', ar: 'لديّ طفلان.', tn: 'عندي زوز صغار.', ps: 'عندي ولدين.' } }
+      ];
+
+      // === 4. CONTEXT QUEST SCENARIOS ===
+      const QUESTS = [
+        {
+          id: 'salad',
+          titles: {
+            ru: '🥗 Собери свежий овощной салат',
+            uk: '🥗 Збери свіжий овочевий салат',
+            en: '🥗 Make a fresh vegetable salad',
+            fr: '🥗 Prépare une salade de légumes',
+            ar: '🥗 حضّر سلطة خضار طازجة',
+            tn: '🥗 حضّر سلاطة خضرة طازجة',
+            ps: '🥗 اعمل سلطة خضار طازجة'
+          },
+          targetIds: [51, 46, 62], // Gurke, Tomate, Kopfsalat
+          distractorIds: [3, 33, 21] // Kugelschreiber, Mäppchen, Kreide
+        },
+        {
+          id: 'school',
+          titles: {
+            ru: '🎒 Собери пенал и рюкзак на урок',
+            uk: '🎒 Збери пенал і рюкзак на урок',
+            en: '🎒 Pack your pencil case for class',
+            fr: '🎒 Prépare ta trousse pour le cours',
+            ar: '🎒 جهّز مقلمتك وحقيبتك للدرس',
+            tn: '🎒 حضّر تروسك ومحفظتك للقراية',
+            ps: '🎒 جهّز مقلمتك وشنتتك للحصة'
+          },
+          targetIds: [3, 4, 5], // Kugelschreiber, Bleistift, Radiergummi
+          distractorIds: [127, 155, 66] // Käse, Salz, Knoblauch
+        },
+        {
+          id: 'smoothie',
+          titles: {
+            ru: '🍓 Сделай фруктово-ягодный смузи',
+            uk: '🍓 Зроби фруктово-ягідний смузі',
+            en: '🍓 Blend a fruit & berry smoothie',
+            fr: '🍓 Prépare un smoothie aux fruits',
+            ar: '🍓 اصنع عصير فواكه وتوت',
+            tn: '🍓 إعمل عصير غلّة وفراز',
+            ps: '🍓 اعمل كوكتيل فواكه وتوت'
+          },
+          targetIds: [83, 98, 114], // Banane, Erdbeere, Apfel
+          distractorIds: [13, 18, 31] // Mülleimer, Besen, Steckdose
+        },
+        {
+          id: 'breakfast',
+          titles: {
+            ru: '🥐 Накрой завтрак из холодильника',
+            uk: '🥐 Накрий сніданок з холодильника',
+            en: '🥐 Set up breakfast from the fridge',
+            fr: '🥐 Prépare le petit-déjeuner',
+            ar: '🥐 حضّر الفطور من الثلاجة',
+            tn: '🥐 حضّر فطور الصباح من الفريجيدار',
+            ps: '🥐 جهّز الفطور من الثلاجة'
+          },
+          targetIds: [127, 144, 159], // Käse, Butter, Ei
+          distractorIds: [20, 24, 37] // Tafel, Heizung, Waschbecken
+        },
+        {
+          id: 'soup',
+          titles: {
+            ru: '🍲 Собери овощи для домашнего супа',
+            uk: '🍲 Збери овочі для домашнього супу',
+            en: '🍲 Gather veggies for homemade soup',
+            fr: '🍲 Rassemble les légumes pour la soupe',
+            ar: '🍲 اجمع الخضار للشوربة',
+            tn: '🍲 لمّ الخضرة للشربة',
+            ps: '🍲 جمّع الخضرة للشوربة'
+          },
+          targetIds: [60, 47, 49], // Kartoffel, Karotte, Zwiebel
+          distractorIds: [34, 35, 44] // Buch, Heft, Lineal
+        }
+      ];
+
+      const ALL_CATS = ['klassenzimmer', 'gemuese', 'obst', 'lebensmittel', 'alltag'];
+      const NOUN_WORDS = WORDS.filter(w => w.art !== 'phrase');
+
+      // === 5. STATE & SAFE STORAGE ===
+      let state = {
+        lang: 'ru',
+        weights: {}
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem('ddd_cartoon_v4');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.lang && UI_TEXT[parsed.lang]) state.lang = parsed.lang;
+            if (parsed.weights && typeof parsed.weights === 'object') state.weights = parsed.weights;
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem('ddd_cartoon_v4', JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      loadState();
+
+      function getWeight(id) {
+        return state.weights[id] || 1.0;
+      }
+
+      function updateWeight(id, isCorrect) {
+        const cur = getWeight(id);
+        if (isCorrect) {
+          state.weights[id] = Math.max(0.25, +(cur * 0.55).toFixed(2));
+        } else {
+          state.weights[id] = Math.min(8.0, +(cur * 3.2).toFixed(2));
+        }
+        saveState();
+      }
+
+      function weightedPick(pool, excludeId) {
+        let candidates = pool.filter(w => w.id !== excludeId);
+        if (candidates.length === 0) candidates = pool;
+        let total = 0;
+        const weights = candidates.map(w => {
+          const wt = getWeight(w.id);
+          total += wt;
+          return wt;
+        });
+        let r = Math.random() * total;
+        for (let i = 0; i < candidates.length; i++) {
+          r -= weights[i];
+          if (r <= 0) return candidates[i];
+        }
+        return candidates[candidates.length - 1];
+      }
+
+      function getNativeText(word) {
+        return word.tr[state.lang] || word.tr.ru;
+      }
+
+      function getSpeakPhrase(word) {
+        return word.art === 'phrase' ? word.de : `${word.art} ${word.de}`;
+      }
+
+      // === 6. AUDIO & TOAST ===
+      let soundEnabled = true;
+      function speak(text) {
+        if (!soundEnabled) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'de-DE';
+          u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.add('opacity-0'), 2000);
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // === 7. LANGUAGE & RTL APPLICATION ===
+      let selectedCardCats = new Set(ALL_CATS);
+      let subCat = 'all';
+
+      function applyLanguage() {
+        const lang = state.lang;
+        const t = UI_TEXT[lang];
+        const isRtl = LANG_META[lang].rtl;
+        const code = LANG_META[lang].code;
+
+        document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+        document.documentElement.lang = lang;
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          const active = btn.dataset.lang === lang;
+          btn.className = active
+            ? 'lang-btn py-2 px-1 rounded-xl border-2 border-amber-400 bg-amber-400/20 text-[#FCF7EC] text-xs font-black flex flex-col items-center justify-center gap-0.5 cursor-pointer transition'
+            : 'lang-btn py-2 px-1 rounded-xl border border-[#324475] bg-[#172038] text-slate-300 hover:text-white text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 cursor-pointer transition';
+        });
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.dataset.i18n;
+          if (t[key]) el.textContent = t[key];
+        });
+
+        document.getElementById('dictSearch').placeholder = t.searchPh;
+        document.getElementById('totalBadge').textContent = WORDS.length;
+
+        document.getElementById('cdir-mix').textContent = `🔀 DE ⇄ ${code}`;
+        document.getElementById('cdir-de-nat').textContent = `DE → ${code}`;
+        document.getElementById('cdir-nat-de').textContent = `${code} → DE`;
+
+        renderCardCategories();
+        renderSubcatBars();
+        updateCardSetupUI();
+      }
+
+      function renderCardCategories() {
+        const t = UI_TEXT[state.lang];
+        const container = document.getElementById('cardCatsContainer');
+        container.innerHTML = ALL_CATS.map(cat => {
+          const count = WORDS.filter(w => w.cat === cat).length;
+          return `
+            <button data-action="toggle-card-cat" data-cat="${cat}" id="ccat-${cat}" class="ccat-btn flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-[#FCF7EC] font-extrabold text-xs sm:text-sm cursor-pointer transition">
+              <span>${t.cats[cat]} <span class="text-slate-300 font-semibold">(${count})</span></span>
+              <span class="check-box w-5 h-5 rounded-md bg-amber-400 text-[#18223A] flex items-center justify-center text-xs font-black">✓</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderSubcatBars() {
+        const t = UI_TEXT[state.lang];
+        const buildChips = (isNounOnly) => {
+          const catsToUse = isNounOnly ? ALL_CATS.filter(c => c !== 'alltag') : ALL_CATS;
+          const allBtn = `<button data-action="set-subcat" data-cat="all" class="subcat-btn px-3 py-1.5 rounded-xl text-xs font-black shrink-0 cursor-pointer ${subCat === 'all' ? 'bg-[#FCF7EC] text-[#18223A]' : 'bg-[#1F2B4B] border border-[#35487A] text-slate-300'}">${t.allShort}</button>`;
+          const catBtns = catsToUse.map(c => `
+            <button data-action="set-subcat" data-cat="${c}" class="subcat-btn px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer ${subCat === c ? 'bg-[#FCF7EC] text-[#18223A]' : 'bg-[#1F2B4B] border border-[#35487A] text-slate-300'}">${t.cats[c]}</button>
+          `).join('');
+          return allBtn + catBtns;
+        };
+
+        document.getElementById('blitzSubcats').innerHTML = buildChips(true);
+        document.getElementById('dictSubcats').innerHTML = buildChips(false);
+      }
+
+      // === 8. MODE 1: SWIPE FLASHCARDS ===
+      let cardDir = 'mix';
+      let cardDeck = [];
+      let cardWord = null;
+      let cardFaceLang = 'de';
+      let cardFlipped = false;
+
+      let roundTargetCount = 20;
+      let roundClearedCount = 0;
+      let roundTotalSwipes = 0;
+
+      const ART_STYLE = {
+        der: {
+          bg: 'bg-[#3B82F6]',
+          border: 'border-[#3B82F6]',
+          hex: '#3B82F6',
+          label: 'der'
+        },
+        die: {
+          bg: 'bg-[#EF4444]',
+          border: 'border-[#EF4444]',
+          hex: '#EF4444',
+          label: 'die'
+        },
+        das: {
+          bg: 'bg-[#10B981]',
+          border: 'border-[#10B981]',
+          hex: '#10B981',
+          label: 'das'
+        },
+        phrase: {
+          bg: 'bg-[#8B5CF6]',
+          border: 'border-[#8B5CF6]',
+          hex: '#8B5CF6',
+          label: '💬'
+        }
+      };
+
+      function getSelectedCardsPool() {
+        return WORDS.filter(w => selectedCardCats.has(w.cat));
+      }
+
+      function updateCardSetupUI() {
+        ALL_CATS.forEach(cat => {
+          const btn = document.getElementById('ccat-' + cat);
+          if (!btn) return;
+          const box = btn.querySelector('.check-box');
+          const active = selectedCardCats.has(cat);
+          if (active) {
+            btn.className = 'ccat-btn flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-[#FCF7EC] font-extrabold text-xs sm:text-sm cursor-pointer transition';
+            box.className = 'check-box w-5 h-5 rounded-md bg-amber-400 text-[#18223A] flex items-center justify-center text-xs font-black';
+            box.textContent = '✓';
+          } else {
+            btn.className = 'ccat-btn flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 border-[#324475] bg-[#172038]/80 text-slate-400 font-bold text-xs sm:text-sm cursor-pointer transition';
+            box.className = 'check-box w-5 h-5 rounded-md border border-[#475E9E] bg-[#1F2B4B] text-transparent flex items-center justify-center text-xs font-black';
+            box.textContent = '';
+          }
+        });
+
+        const avail = getSelectedCardsPool().length;
+        document.getElementById('availPoolCount').textContent = avail;
+
+        const input = document.getElementById('wordCountInput');
+        input.max = Math.max(1, avail);
+        let curVal = parseInt(input.value, 10);
+        if (isNaN(curVal) || curVal < 1) curVal = Math.min(20, avail);
+        if (avail > 0 && curVal > avail) curVal = avail;
+        input.value = curVal;
+        highlightWordCountPreset(curVal, avail);
+      }
+
+      function highlightWordCountPreset(val, avail) {
+        document.querySelectorAll('.wpreset-btn').forEach(btn => {
+          const p = btn.dataset.val;
+          const isMatch = (p === 'all' && val === avail) || (p !== 'all' && parseInt(p, 10) === val);
+          btn.className = isMatch
+            ? 'wpreset-btn py-2 rounded-xl bg-amber-400/20 border-2 border-amber-400 text-xs font-black text-amber-200 cursor-pointer transition'
+            : 'wpreset-btn py-2 rounded-xl bg-[#172038] hover:bg-[#28365D] border-2 border-[#324475] text-xs font-extrabold text-slate-300 cursor-pointer transition';
+        });
+      }
+
+      function showCardScreen(screen) {
+        const chrome = document.getElementById('appChrome');
+        document.getElementById('cardsSetup').classList.toggle('hidden', screen !== 'setup');
+        document.getElementById('cardsPlay').classList.toggle('hidden', screen !== 'play');
+        document.getElementById('cardsDone').classList.toggle('hidden', screen !== 'done');
+        chrome.classList.toggle('hidden', screen === 'play' || screen === 'done');
+      }
+
+      function startCardDeck() {
+        const pool = getSelectedCardsPool();
+        if (pool.length === 0) return;
+
+        const input = document.getElementById('wordCountInput');
+        let requested = parseInt(input.value, 10);
+        if (isNaN(requested) || requested < 1) requested = 1;
+        if (requested > pool.length) requested = pool.length;
+        input.value = requested;
+
+        const weightedSorted = pool
+          .map(w => ({ w, score: Math.random() * getWeight(w.id) }))
+          .sort((a, b) => b.score - a.score)
+          .slice(0, requested)
+          .map(item => item.w);
+
+        cardDeck = shuffleArray(weightedSorted);
+        roundTargetCount = cardDeck.length;
+        roundClearedCount = 0;
+        roundTotalSwipes = 0;
+
+        showCardScreen('play');
+        renderNextDeckCard();
+      }
+
+      function exitCardDeck() {
+        showCardScreen('setup');
+        updateCardSetupUI();
+      }
+
+      function setCardCornerColor(hex) {
+        document.querySelectorAll('#cornerTL path, #cornerBR path').forEach(p => {
+          p.setAttribute('stroke', hex);
+        });
+      }
+
+      function renderNextDeckCard() {
+        if (cardDeck.length === 0) {
+          document.getElementById('statTotalSwipes').textContent = roundTotalSwipes;
+          const acc = roundTotalSwipes > 0 ? Math.round((roundTargetCount / roundTotalSwipes) * 100) : 100;
+          document.getElementById('statAccuracy').textContent = `${acc}%`;
+          showCardScreen('done');
+          return;
+        }
+
+        cardWord = cardDeck[0];
+        cardFlipped = false;
+
+        const t = UI_TEXT[state.lang];
+        document.getElementById('playCatBadge').textContent = t.cats[cardWord.cat] || '';
+        document.getElementById('deckProgress').textContent = `${roundClearedCount} / ${roundTargetCount}`;
+
+        if (cardDir === 'mix') {
+          cardFaceLang = Math.random() < 0.5 ? 'de' : 'nat';
+        } else if (cardDir === 'de-nat') {
+          cardFaceLang = 'de';
+        } else {
+          cardFaceLang = 'nat';
+        }
+
+        const cardEl = document.getElementById('swipeCard');
+        cardEl.style.transform = '';
+        cardEl.style.opacity = '1';
+        cardEl.style.transition = 'transform 0.22s ease, border-color 0.2s ease';
+        cardEl.className = 'relative z-10 sketch-card border-[#F59E0B] p-6 sm:p-8 min-h-[300px] sm:min-h-[330px] flex flex-col items-center justify-between cursor-pointer transition-colors animate-pop';
+        setCardCornerColor('#F59E0B');
+
+        document.getElementById('swipeHintLeft').style.opacity = '0';
+        document.getElementById('swipeHintRight').style.opacity = '0';
+
+        // Hide top rule callout until revealed
+        document.getElementById('cardTopRule').classList.add('hidden');
+
+        const speakBtn = document.getElementById('cardSpeakBtn');
+        const frontMain = document.getElementById('cardFrontMain');
+        if (cardFaceLang === 'de') {
+          frontMain.textContent = cardWord.de;
+          frontMain.dir = 'ltr';
+          speakBtn.classList.remove('hidden');
+        } else {
+          frontMain.textContent = getNativeText(cardWord);
+          frontMain.dir = LANG_META[state.lang].rtl ? 'rtl' : 'ltr';
+          speakBtn.classList.add('hidden');
+        }
+
+        const st = ART_STYLE[cardWord.art];
+        const artEl = document.getElementById('cardBackArt');
+        artEl.textContent = st.label;
+        artEl.className = `px-4 py-1.5 rounded-2xl font-black text-2xl sm:text-3xl text-white ${st.bg} shadow-sm`;
+        document.getElementById('cardBackDe').textContent = cardWord.de;
+
+        const backNat = document.getElementById('cardBackNat');
+        backNat.textContent = getNativeText(cardWord);
+        backNat.dir = LANG_META[state.lang].rtl ? 'rtl' : 'ltr';
+
+        document.getElementById('cardFront').classList.remove('hidden');
+        document.getElementById('cardBack').classList.add('hidden');
+
+        document.getElementById('cardFlipBtn').classList.remove('hidden');
+        const rateRow = document.getElementById('cardRateRow');
+        rateRow.classList.add('hidden');
+        rateRow.classList.remove('grid');
+      }
+
+      function flipCard() {
+        if (!cardWord || cardFlipped) return;
+        cardFlipped = true;
+        speak(getSpeakPhrase(cardWord));
+
+        const st = ART_STYLE[cardWord.art];
+        const cardEl = document.getElementById('swipeCard');
+        cardEl.classList.remove('border-[#F59E0B]');
+        cardEl.classList.add(st.border);
+        setCardCornerColor(st.hex);
+
+        document.getElementById('cardSpeakBtn').classList.remove('hidden');
+
+        // Show top rule banner ABOVE card
+        const topRule = document.getElementById('cardTopRule');
+        const rulePill = document.getElementById('cardRulePill');
+        const ruleText = document.getElementById('cardRuleText');
+        topRule.className = `w-full bg-[#FCF7EC] text-[#18223A] border-[3px] ${st.border} rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm font-bold shadow-lg flex items-center justify-between gap-2 animate-pop`;
+        rulePill.className = `px-2.5 py-0.5 rounded-full text-xs font-black text-white ${st.bg} shrink-0`;
+        rulePill.textContent = st.label;
+        ruleText.textContent = cardWord.rule;
+        topRule.classList.remove('hidden');
+
+        document.getElementById('cardFront').classList.add('hidden');
+        document.getElementById('cardBack').classList.remove('hidden');
+
+        document.getElementById('cardFlipBtn').classList.add('hidden');
+        const rateRow = document.getElementById('cardRateRow');
+        rateRow.classList.remove('hidden');
+        rateRow.classList.add('grid');
+      }
+
+      function rateCard(known) {
+        if (!cardWord || cardDeck.length === 0) return;
+
+        roundTotalSwipes++;
+        const current = cardDeck.shift();
+        updateWeight(current.id, known);
+
+        if (known) {
+          roundClearedCount++;
+        } else {
+          if (cardDeck.length === 0) {
+            cardDeck.push(current);
+          } else {
+            const minOffset = Math.min(2, cardDeck.length);
+            const randomIdx = minOffset + Math.floor(Math.random() * (cardDeck.length - minOffset + 1));
+            cardDeck.splice(randomIdx, 0, current);
+          }
+        }
+
+        const cardEl = document.getElementById('swipeCard');
+        const dirX = known ? 220 : -220;
+        const rot = known ? 15 : -15;
+        cardEl.style.transition = 'transform 0.2s ease, opacity 0.18s ease';
+        cardEl.style.transform = `translateX(${dirX}px) rotate(${rot}deg)`;
+        cardEl.style.opacity = '0';
+
+        setTimeout(() => {
+          renderNextDeckCard();
+        }, 185);
+      }
+
+      // Touch & Mouse Drag Swipe Handler
+      (function setupCardSwipe() {
+        const card = document.getElementById('swipeCard');
+        const hintL = document.getElementById('swipeHintLeft');
+        const hintR = document.getElementById('swipeHintRight');
+        let startX = 0;
+        let currentX = 0;
+        let dragging = false;
+        let moved = false;
+
+        function onStart(clientX) {
+          startX = clientX;
+          currentX = 0;
+          dragging = true;
+          moved = false;
+          card.style.transition = 'none';
+        }
+
+        function onMove(clientX) {
+          if (!dragging) return;
+          currentX = clientX - startX;
+          if (Math.abs(currentX) > 8) moved = true;
+          const rot = currentX * 0.05;
+          card.style.transform = `translateX(${currentX}px) rotate(${rot}deg)`;
+
+          if (currentX > 35) {
+            hintR.style.opacity = Math.min(1, (currentX - 35) / 70).toFixed(2);
+            hintL.style.opacity = '0';
+          } else if (currentX < -35) {
+            hintL.style.opacity = Math.min(1, (-currentX - 35) / 70).toFixed(2);
+            hintR.style.opacity = '0';
+          } else {
+            hintL.style.opacity = '0';
+            hintR.style.opacity = '0';
+          }
+        }
+
+        function onEnd() {
+          if (!dragging) return;
+          dragging = false;
+          hintL.style.opacity = '0';
+          hintR.style.opacity = '0';
+
+          if (currentX > 85) {
+            rateCard(true);
+          } else if (currentX < -85) {
+            rateCard(false);
+          } else {
+            card.style.transition = 'transform 0.2s ease';
+            card.style.transform = '';
+            if (!moved && !cardFlipped) {
+              flipCard();
+            }
+          }
+        }
+
+        card.addEventListener('touchstart', (e) => {
+          if (e.target.closest('[data-action="speak-card"]')) return;
+          onStart(e.touches[0].clientX);
+        }, { passive: true });
+        card.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
+        card.addEventListener('touchend', onEnd);
+
+        card.addEventListener('mousedown', (e) => {
+          if (e.target.closest('[data-action="speak-card"]')) return;
+          onStart(e.clientX);
+        });
+        window.addEventListener('mousemove', (e) => onMove(e.clientX));
+        window.addEventListener('mouseup', onEnd);
+      })();
+
+      // === 9. MODE 2: BLITZ (FAST DER / DIE / DAS) ===
+      let currentMode = 'cards';
+      let blitzWord = null;
+      let blitzAnswered = false;
+      let lastBlitzId = null;
+      let blitzStreak = 0;
+
+      function getSubPool(nounsOnly) {
+        const base = nounsOnly ? NOUN_WORDS : WORDS;
+        if (subCat === 'all') return base;
+        const filtered = base.filter(w => w.cat === subCat);
+        return filtered.length > 0 ? filtered : base;
+      }
+
+      function nextBlitz() {
+        blitzAnswered = false;
+        const pool = getSubPool(true);
+        blitzWord = weightedPick(pool, lastBlitzId);
+        lastBlitzId = blitzWord.id;
+
+        const box = document.getElementById('blitzBox');
+        box.className = 'relative sketch-card border-[#F59E0B] p-6 sm:p-8 min-h-[240px] flex flex-col items-center justify-center text-center my-auto transition-colors animate-pop';
+
+        const slot = document.getElementById('blitzSlot');
+        slot.textContent = '___';
+        slot.className = 'px-3.5 py-0.5 rounded-2xl bg-[#EDE3CE] text-slate-500 border-2 border-[#D3C4A6] min-w-[78px]';
+
+        document.getElementById('blitzDe').textContent = blitzWord.de;
+        const natEl = document.getElementById('blitzNat');
+        natEl.textContent = getNativeText(blitzWord);
+        natEl.dir = LANG_META[state.lang].rtl ? 'rtl' : 'ltr';
+
+        document.getElementById('blitzFeedback').classList.add('hidden');
+        document.getElementById('blitzNextBtn').classList.add('hidden');
+      }
+
+      function answerBlitz(art) {
+        if (blitzAnswered || !blitzWord) return;
+        blitzAnswered = true;
+
+        const ok = art === blitzWord.art;
+        updateWeight(blitzWord.id, ok);
+        speak(getSpeakPhrase(blitzWord));
+
+        blitzStreak = ok ? blitzStreak + 1 : 0;
+        document.getElementById('blitzStreak').textContent = blitzStreak;
+
+        const st = ART_STYLE[blitzWord.art];
+        const slot = document.getElementById('blitzSlot');
+        slot.textContent = blitzWord.art;
+        slot.className = `px-3.5 py-0.5 rounded-2xl text-white border-2 border-white/40 min-w-[78px] ${st.bg}`;
+
+        const box = document.getElementById('blitzBox');
+        const fb = document.getElementById('blitzFeedback');
+        fb.classList.remove('hidden');
+
+        if (ok) {
+          box.classList.remove('border-[#F59E0B]');
+          box.classList.add(st.border);
+          fb.className = `w-full bg-[#FCF7EC] text-[#18223A] border-[3px] ${st.border} rounded-2xl px-3.5 py-2 text-xs font-bold text-center leading-snug shadow-md animate-pop`;
+          fb.textContent = blitzWord.rule;
+          setTimeout(() => { if (currentMode === 'blitz' && blitzAnswered) nextBlitz(); }, 1050);
+        } else {
+          box.classList.remove('border-[#F59E0B]');
+          box.classList.add('border-[#EF4444]', 'animate-shake');
+          fb.className = 'w-full bg-[#FEE2E2] text-[#991B1B] border-[3px] border-[#EF4444] rounded-2xl px-3.5 py-2 text-xs font-extrabold text-center leading-snug shadow-md animate-pop';
+          fb.innerHTML = `<b>${blitzWord.art} ${blitzWord.de}</b> — ${blitzWord.rule}`;
+          document.getElementById('blitzNextBtn').classList.remove('hidden');
+        }
+      }
+
+      // === 10. MODE 3: CONTEXT QUEST ===
+      let questIdx = 0;
+      let questItems = [];
+      let questFoundIds = new Set();
+      let questActiveWordId = null;
+
+      function startQuest() {
+        const q = QUESTS[questIdx % QUESTS.length];
+        questFoundIds = new Set();
+        questActiveWordId = null;
+
+        document.getElementById('questTitle').textContent = q.titles[state.lang] || q.titles.ru;
+        document.getElementById('questProgress').textContent = `0 / ${q.targetIds.length}`;
+        document.getElementById('questArtBar').classList.add('hidden');
+        document.getElementById('questNextBtn').classList.add('hidden');
+
+        const allIds = shuffleArray([...q.targetIds, ...q.distractorIds]);
+        questItems = allIds.map(id => ({
+          word: WORDS.find(w => w.id === id),
+          isTarget: q.targetIds.includes(id)
+        })).filter(x => x.word);
+
+        renderQuestGrid();
+      }
+
+      function renderQuestGrid() {
+        const isRtl = LANG_META[state.lang].rtl;
+        const grid = document.getElementById('questGrid');
+        grid.innerHTML = questItems.map(item => {
+          const w = item.word;
+          const done = questFoundIds.has(w.id);
+          const selected = questActiveWordId === w.id;
+          const st = ART_STYLE[w.art];
+
+          if (done) {
+            return `
+              <div class="sketch-card ${st.border} p-3.5 text-center opacity-95">
+                <div class="inline-block px-2.5 py-0.5 rounded-xl text-xs font-black text-white ${st.bg} mb-1" dir="ltr">${w.art} ${w.de}</div>
+                <div class="text-xs font-bold text-slate-600" dir="${isRtl ? 'rtl' : 'ltr'}">${getNativeText(w)}</div>
+              </div>
+            `;
+          }
+
+          return `
+            <button data-action="quest-select-item" data-id="${w.id}" class="sketch-btn sketch-card ${selected ? 'border-amber-400 ring-4 ring-amber-400/30' : 'border-[#D8CCB4]'} p-3.5 text-center cursor-pointer">
+              <div class="font-black text-sm sm:text-base text-[#18223A]" dir="ltr">${w.de}</div>
+              <div class="text-xs font-bold text-slate-500 mt-0.5" dir="${isRtl ? 'rtl' : 'ltr'}">${getNativeText(w)}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function selectQuestItem(id) {
+        const q = QUESTS[questIdx % QUESTS.length];
+        if (questFoundIds.has(id)) return;
+
+        if (!q.targetIds.includes(id)) {
+          toast(UI_TEXT[state.lang].questWrongItem);
+          return;
+        }
+
+        questActiveWordId = id;
+        const w = WORDS.find(x => x.id === id);
+        document.getElementById('questTargetWord').textContent = w.de;
+        document.getElementById('questArtBar').classList.remove('hidden');
+        renderQuestGrid();
+      }
+
+      function pickQuestArticle(art) {
+        if (!questActiveWordId) return;
+        const w = WORDS.find(x => x.id === questActiveWordId);
+        if (!w) return;
+
+        if (art !== w.art) {
+          updateWeight(w.id, false);
+          toast(UI_TEXT[state.lang].questWrongArt);
+          return;
+        }
+
+        updateWeight(w.id, true);
+        speak(getSpeakPhrase(w));
+        questFoundIds.add(w.id);
+        questActiveWordId = null;
+        document.getElementById('questArtBar').classList.add('hidden');
+
+        const q = QUESTS[questIdx % QUESTS.length];
+        document.getElementById('questProgress').textContent = `${questFoundIds.size} / ${q.targetIds.length}`;
+        renderQuestGrid();
+
+        if (questFoundIds.size >= q.targetIds.length) {
+          document.getElementById('questNextBtn').classList.remove('hidden');
+        }
+      }
+
+      // === 11. MODE 4: DICTIONARY ===
+      let dictArt = 'all';
+
+      function renderDict() {
+        const query = document.getElementById('dictSearch').value.trim().toLowerCase();
+        let list = getSubPool(false);
+        if (dictArt === 'hard') {
+          list = list.filter(w => getWeight(w.id) >= 1.5);
+        } else if (dictArt !== 'all') {
+          list = list.filter(w => w.art === dictArt);
+        }
+        if (query) {
+          list = list.filter(w =>
+            w.de.toLowerCase().includes(query) ||
+            getNativeText(w).toLowerCase().includes(query)
+          );
+        }
+
+        const badgeStyles = {
+          der: 'bg-[#3B82F6] text-white',
+          die: 'bg-[#EF4444] text-white',
+          das: 'bg-[#10B981] text-white',
+          phrase: 'bg-[#8B5CF6] text-white'
+        };
+
+        const borderStyles = {
+          der: 'border-[#3B82F6]/60',
+          die: 'border-[#EF4444]/60',
+          das: 'border-[#10B981]/60',
+          phrase: 'border-[#8B5CF6]/60'
+        };
+
+        const isRtl = LANG_META[state.lang].rtl;
+
+        document.getElementById('dictList').innerHTML = list.map(w => {
+          const wt = getWeight(w.id);
+          const statusDot = wt <= 0.55
+            ? '<span class="w-2.5 h-2.5 rounded-full bg-[#10B981] shrink-0" title="Learned"></span>'
+            : (wt >= 1.8 ? '<span class="w-2.5 h-2.5 rounded-full bg-[#EF4444] shrink-0" title="Repeat"></span>' : '');
+          const artTag = w.art === 'phrase'
+            ? `<span class="text-xs font-black px-2 py-0.5 rounded-lg ${badgeStyles.phrase}">💬</span>`
+            : `<span class="text-xs font-black px-2 py-0.5 rounded-lg ${badgeStyles[w.art]}">${w.art}</span>`;
+
+          return `
+            <div data-action="dict-speak" data-phrase="${getSpeakPhrase(w).replace(/"/g, '&quot;')}" class="sketch-btn bg-[#FCF7EC] hover:bg-[#F3EBD8] border-2 ${borderStyles[w.art]} rounded-2xl p-3 flex items-center justify-between gap-2 cursor-pointer shadow-sm">
+              <div class="min-w-0 flex-1 pointer-events-none">
+                <div class="flex items-center gap-1.5 flex-wrap" dir="ltr">
+                  ${artTag}
+                  <span class="font-black text-sm text-[#18223A] truncate">${w.de}</span>
+                  ${statusDot}
+                </div>
+                <div class="text-xs font-bold text-slate-600 truncate mt-1" dir="${isRtl ? 'rtl' : 'ltr'}">${getNativeText(w)}</div>
+              </div>
+              <span class="text-[#18223A]/60 text-sm pointer-events-none shrink-0">🔊</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // === 12. ROCK-SOLID EVENT DELEGATION ===
+      document.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const action = el.dataset.action;
+
+        if (action === 'toggle-sound') {
+          soundEnabled = !soundEnabled;
+          document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+        else if (action === 'set-lang') {
+          const newLang = el.dataset.lang;
+          if (UI_TEXT[newLang]) {
+            state.lang = newLang;
+            saveState();
+            applyLanguage();
+            if (currentMode === 'blitz') nextBlitz();
+            if (currentMode === 'quest') startQuest();
+            if (currentMode === 'dict') renderDict();
+          }
+        }
+        else if (action === 'set-mode') {
+          const mode = el.dataset.mode;
+          currentMode = mode;
+          document.querySelectorAll('.mode-tab').forEach(t => {
+            t.className = 'mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition';
+          });
+          document.getElementById('tab-' + mode).className = 'mode-tab py-2 px-1 rounded-xl text-xs font-black bg-[#FCF7EC] text-[#18223A] shadow cursor-pointer transition';
+
+          document.querySelectorAll('.mode-view').forEach(v => v.classList.add('hidden'));
+          document.getElementById('view-' + mode).classList.remove('hidden');
+
+          if (mode === 'cards') {
+            showCardScreen('setup');
+            updateCardSetupUI();
+          }
+          if (mode === 'blitz') nextBlitz();
+          if (mode === 'quest') startQuest();
+          if (mode === 'dict') renderDict();
+        }
+        else if (action === 'toggle-card-cat') {
+          const cat = el.dataset.cat;
+          if (selectedCardCats.has(cat)) {
+            if (selectedCardCats.size === 1) return;
+            selectedCardCats.delete(cat);
+          } else {
+            selectedCardCats.add(cat);
+          }
+          updateCardSetupUI();
+        }
+        else if (action === 'set-word-count') {
+          const avail = getSelectedCardsPool().length;
+          const valAttr = el.dataset.val;
+          const input = document.getElementById('wordCountInput');
+          const nextVal = valAttr === 'all' ? avail : Math.min(avail, parseInt(valAttr, 10));
+          input.value = nextVal;
+          highlightWordCountPreset(nextVal, avail);
+        }
+        else if (action === 'set-card-dir') {
+          cardDir = el.dataset.dir;
+          document.querySelectorAll('.cdir-btn').forEach(b => {
+            b.className = b.dataset.dir === cardDir
+              ? 'cdir-btn py-2 px-1 rounded-xl text-xs font-black bg-[#FCF7EC] text-[#18223A] cursor-pointer transition'
+              : 'cdir-btn py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition';
+          });
+        }
+        else if (action === 'start-cards') {
+          startCardDeck();
+        }
+        else if (action === 'exit-cards') {
+          exitCardDeck();
+        }
+        else if (action === 'speak-card' && cardWord) {
+          speak(getSpeakPhrase(cardWord));
+        }
+        else if (action === 'flip-card') {
+          flipCard();
+        }
+        else if (action === 'rate-card') {
+          rateCard(el.dataset.known === '1');
+        }
+        else if (action === 'set-subcat') {
+          subCat = el.dataset.cat;
+          renderSubcatBars();
+          if (currentMode === 'blitz') nextBlitz();
+          if (currentMode === 'dict') renderDict();
+        }
+        else if (action === 'speak-blitz' && blitzWord) {
+          speak(getSpeakPhrase(blitzWord));
+        }
+        else if (action === 'answer-blitz') {
+          answerBlitz(el.dataset.art);
+        }
+        else if (action === 'next-blitz') {
+          nextBlitz();
+        }
+        else if (action === 'quest-select-item') {
+          selectQuestItem(parseInt(el.dataset.id, 10));
+        }
+        else if (action === 'quest-pick-art') {
+          pickQuestArticle(el.dataset.art);
+        }
+        else if (action === 'next-quest') {
+          questIdx++;
+          startQuest();
+        }
+        else if (action === 'toggle-cheats') {
+          const box = document.getElementById('cheatContent');
+          const chev = document.getElementById('cheatChevron');
+          const closed = box.classList.contains('hidden');
+          box.classList.toggle('hidden');
+          chev.textContent = closed ? '▲' : '▼';
+        }
+        else if (action === 'set-dart') {
+          dictArt = el.dataset.dart;
+          document.querySelectorAll('.dart-btn').forEach(b => {
+            if (b.dataset.dart === dictArt) b.classList.add('ring-2', 'ring-amber-400');
+            else b.classList.remove('ring-2', 'ring-amber-400');
+          });
+          renderDict();
+        }
+        else if (action === 'reset-progress') {
+          state.weights = {};
+          saveState();
+          renderDict();
+          toast(UI_TEXT[state.lang].resetDone);
+        }
+        else if (action === 'dict-speak') {
+          speak(el.dataset.phrase);
+        }
+      });
+
+      document.getElementById('wordCountInput').addEventListener('input', (e) => {
+        const avail = getSelectedCardsPool().length;
+        const val = parseInt(e.target.value, 10) || 0;
+        highlightWordCountPreset(val, avail);
+      });
+
+      document.getElementById('dictSearch').addEventListener('input', renderDict);
+
+      // Initialize
+      applyLanguage();
+      showCardScreen('setup');
+    });
+  </script>
+</body>
+</html>
