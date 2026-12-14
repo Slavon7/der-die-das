@@ -1123,6 +1123,47 @@
         NOUN_WORDS = WORDS.filter(w => w.art !== 'phrase');
       }
 
+      // === BASE WORDS FROM GOOGLE SHEET (sheet "base") ===
+      // Columns: id, de, art, cat, cognate, rule, ru, uk, en, fr, ar, tn, ps, es
+      const BASE_CACHE_KEY = 'ddd_base_words_v1';
+
+      function setBaseWords(rows) {
+        if (!Array.isArray(rows)) return false;
+        const list = [];
+        const seen = new Set();
+        rows.forEach(r => {
+          if (!r) return;
+          const de = String(r.de == null ? '' : r.de).trim().replace(/\s+/g, ' ').slice(0, 80);
+          const art = String(r.art == null ? '' : r.art).trim().toLowerCase();
+          if (!de || !VALID_ARTS.includes(art)) return;
+          const tr = {};
+          Object.keys(LANG_META).forEach(l => {
+            const v = String(r[l] == null ? '' : r[l]).trim().slice(0, 120);
+            if (v) tr[l] = v;
+          });
+          if (!Object.keys(tr).length) return;
+          const rawId = String(r.id == null ? '' : r.id).trim();
+          const id = /^\d+$/.test(rawId) ? Number(rawId) : 'b:' + art + ':' + de.toLowerCase();
+          const key = art + ':' + de.toLowerCase();
+          if (seen.has(id) || seen.has(key)) return;
+          seen.add(id);
+          seen.add(key);
+          const cat = String(r.cat == null ? '' : r.cat).trim().toLowerCase();
+          const rule = String(r.rule == null ? '' : r.rule).trim().slice(0, 200)
+            || (art === 'phrase' ? de : art + ' ' + de) + ' — ' + (tr.ru || Object.values(tr)[0]);
+          const word = { id, de, art, cat: ALL_CATS.includes(cat) ? cat : 'alltag', rule, tr };
+          if (['true', '1', 'x', 'да', 'yes'].includes(String(r.cognate).trim().toLowerCase())) word.cognate = true;
+          list.push(word);
+        });
+        // Safety: ignore an empty or broken sheet and keep the current words
+        if (list.length < 20) return false;
+        const users = getUserWordsRaw();
+        WORDS.length = 0;
+        list.forEach(w => WORDS.push(w));
+        setUserWords(users);
+        return true;
+      }
+
       function getUserWordsRaw() {
         return WORDS.filter(w => w.user).map(w => {
           const lang = Object.keys(w.tr)[0];
@@ -1133,6 +1174,10 @@
       function cacheUserWords() {
         try { localStorage.setItem(USER_CACHE_KEY, JSON.stringify(getUserWordsRaw())); } catch (e) {}
       }
+
+      try {
+        setBaseWords(JSON.parse(localStorage.getItem(BASE_CACHE_KEY) || 'null'));
+      } catch (e) {}
 
       try {
         const cached = JSON.parse(localStorage.getItem(USER_CACHE_KEY) || '[]');
@@ -2089,6 +2134,9 @@
         try {
           const res = await fetch(SHEET_URL);
           const data = await res.json();
+          if (data && data.ok && setBaseWords(data.base)) {
+            try { localStorage.setItem(BASE_CACHE_KEY, JSON.stringify(data.base)); } catch (e) {}
+          }
           if (data && data.ok && Array.isArray(data.words)) {
             setUserWords(data.words);
             cacheUserWords();
