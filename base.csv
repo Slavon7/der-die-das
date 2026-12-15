@@ -213,6 +213,65 @@ id,de,art,cat,cognate,rule,ru,uk,en,fr,ar,tn,ps,es
 265,schlafen,phrase,alltag,,"Глагол: ich schlafe, du schläfst, er schläft.",спать,спати,to sleep,dormir,ينام,يرقد,ينام,dormir
 266,fertig,phrase,alltag,,Прилагательное: готов / закончил.,готов / закончил,готовий / закінчив,ready / finished,prêt / fini,جاهز / انتهى,حاضر / كمّلت,جاهز / خلّصت,listo / terminado
 267,wichtig,phrase,alltag,,Прилагательное: важный.,важный / важно,важливий / важливо,important,important,مهم,مهم,مهم,importante
+268,Raum,der,wohnung,,der (m.) — помещение (der Raum).,помещение / комната,приміщення / кімната,room / space,pièce / espace,غرفة / حيّز,بيت / بلاصة,غرفة / مساحة,sala / espacio
+269,Mieter,der,wohnung,,der (m.) — люди на -er мужского рода.,арендатор / квартиросъёмщик,орендар / квартирант,tenant,locataire,مستأجر,كاري,مستأجر,inquilino
+270,Herd,der,wohnung,,der (m.) — плита мужского рода (der Herd).,кухонная плита,кухонна плита,stove / cooker,cuisinière,موقد / فرن,قاز / كوزينيار,غاز / فرن,cocina (aparato)
+271,Geschirrspüler,der,wohnung,,der (m.) — приборы на -er. Синоним: die Spülmaschine.,посудомоечная машина,посудомийна машина,dishwasher,lave-vaisselle,غسالة صحون,ماكينة غسيل الماعون,جلاية,lavavajillas
+272,Sessel,der,wohnung,,der (m.) — кресло мужского рода (der Sessel).,кресло,крісло,armchair,fauteuil,كرسي بذراعين,فوتاي,كنباية مفردة,sillón
+273,Couchtisch,der,wohnung,,der (m.) — от der Tisch.,журнальный столик,журнальний столик,coffee table,table basse,طاولة قهوة,طاولة صالون,طاولة وسط,mesa de centro
+274,Teppich,der,wohnung,,der (m.) — слова на -ich мужского рода.,ковёр,килим,carpet / rug,tapis,سجادة,زربية,سجادة,alfombra
+275,Teppichboden,der,wohnung,,der (m.) — от der Boden.,ковролин,ковролін,fitted carpet,moquette,موكيت,موكات,موكيت,moqueta
+276,Apparat,der,wohnung,x,der (m.) — аппарат мужского рода (der Apparat).,аппарат,апарат,apparatus / device,appareil,جهاز,آلة / أباراي,جهاز,aparato
+277,Terrasse,die,wohnung,x,die (f.) — окончание -e (die Terrasse).,терраса,тераса,terrace / patio,terrasse,شرفة أرضية / تراس,تيراس,تراس,terraza
+278,Maschine,die,wohnung,x,die (f.) — окончание -e (die Maschine).,машина / аппарат,машина / апарат,machine,machine,آلة,ماكينة,ماكينة,máquina
+279,Waschmaschine,die,wohnung,,die (f.) — от die Maschine.,стиральная машина,пральна машина,washing machine,lave-linge,غسالة ملابس,ماكينة صابون,غسالة,lavadora
+280,Spülmaschine,die,wohnung,,die (f.) — от die Maschine. Синоним: der Geschirrspüler.,посудомоечная машина,посудомийна машина,dishwasher,lave-vaisselle,غسالة صحون,ماكينة غسيل الماعون,جلاية,lavavajillas
+281,Mikrowelle,die,wohnung,x,die (f.) — от die Welle (-e).,микроволновка,мікрохвильовка,microwave,micro-ondes,ميكروويف,ميكرو أوند,مايكرويف,microondas
+282,Couch,die,wohnung,,"die (f.) — die Couch, но das Sofa!",диван,диван,couch,canapé,أريكة,كنبة,كنباية,sofá
+283,Badewanne,die,wohnung,,die (f.) — окончание -e (die Badewanne).,ванна,ванна,bathtub,baignoire,حوض استحمام,بانو,بانيو,bañera
+284,Dusche,die,wohnung,x,die (f.) — окончание -e (die Dusche).,душ,душ,shower,douche,دُش,دوش,دوش,ducha
+285,Spüle,die,wohnung,,die (f.) — окончание -e (die Spüle).,кухонная мойка,кухонна мийка,kitchen sink,évier,مجلى,لافابو الكوجينة,مجلى,fregadero
+286,Gemeinschaftsküche,die,wohnung,,die (f.) — от die Küche.,общая кухня,спільна кухня,shared kitchen,cuisine commune,مطبخ مشترك,كوجينة مشتركة,مطبخ مشترك,cocina compartida
+287,Fantasiewohnung,die,wohnung,,die (f.) — от die Wohnung (-ung).,выдуманная квартира,вигадана квартира,fantasy flat,appartement imaginaire,شقة خيالية,دار خيالية,شقة خيالية,piso de fantasía
+288,Hochhaus,das,wohnung,,das (n.) — от das Haus: hoch (высокий) + Haus.,многоэтажка / высотка,багатоповерхівка / висотка,high-rise building,tour / immeuble,مبنى شاهق,عمارة عالية,عمارة عالية / برج,edificio alto / torre
+289,Gästezimmer,das,wohnung,,das (n.) — от das Zimmer.,гостевая комната,кімната для гостей,guest room,chambre d’amis,غرفة الضيوف,بيت الضيوف,أوضة الضيوف,habitación de invitados
+290,Badezimmer,das,wohnung,,"das (n.) — от das Zimmer. То же, что das Bad.",ванная комната,ванна кімната,bathroom,salle de bain,حمّام,بيت البانو,حمّام,cuarto de baño
+291,WC,das,wohnung,,das (n.) — das WC. Синоним: die Toilette.,туалет,туалет,toilet / WC,WC,مرحاض,توالات,تواليت,aseo / WC
+292,Sofa,das,wohnung,x,"das (n.) — слова на -o: das Sofa, но die Couch!",диван,диван,sofa,canapé,أريكة,كنبة,كنباية,sofá
+293,Bett,das,wohnung,,das (n.) — кровать (das Bett).,кровать,ліжко,bed,lit,سرير,فرش,تخت,cama
+294,Spülbecken,das,wohnung,,das (n.) — от das Becken.,раковина (на кухне),раковина (на кухні),kitchen sink,bac d’évier,حوض المطبخ,لافابو الكوجينة,حوض المجلى,pila / fregadero
+295,Möbel,das,wohnung,,das (n.) — почти всегда мн. ч.: die Möbel.,мебель,меблі,furniture,meuble(s),أثاث,موبيليا / أثاث,عفش / أثاث,mueble(s)
+296,Gerät,das,wohnung,,das (n.) — приставка Ge- часто средний род.,прибор / устройство,прилад / пристрій,device / appliance,appareil,جهاز,آلة,جهاز,aparato
+297,gut,phrase,wohnung,,Прилагательное. Gegenteil: schlecht.,хороший / хорошо,добрий / добре,good,bon / bien,جيّد,باهي,منيح,bueno / bien
+298,schlecht,phrase,wohnung,,Прилагательное. Gegenteil: gut.,плохой / плохо,поганий / погано,bad,mauvais / mal,سيّئ,خايب / موش باهي,سيّئ / مش منيح,malo / mal
+299,laut,phrase,wohnung,,Прилагательное. Gegenteil: leise.,громкий / шумный,гучний / шумний,loud / noisy,bruyant / fort,صاخب / عالي الصوت,حسّه عالي,صوته عالي,ruidoso / alto
+300,leise,phrase,wohnung,,Прилагательное. Gegenteil: laut.,тихий,тихий,quiet,silencieux / bas,هادئ / منخفض الصوت,حسّه واطي,صوته واطي,silencioso / bajo
+301,schnell,phrase,wohnung,,Прилагательное. Gegenteil: langsam.,быстрый,швидкий,fast,rapide,سريع,سريع / فيسع,سريع,rápido
+302,langsam,phrase,wohnung,,Прилагательное. Gegenteil: schnell.,медленный,повільний,slow,lent,بطيء,بالشويّة / بطيء,بطيء,lento
+303,warm,phrase,wohnung,,Прилагательное. Gegenteil: kalt.,тёплый,теплий,warm,chaud,دافئ,دافي,دافي,cálido / caliente
+304,kalt,phrase,wohnung,,Прилагательное. Gegenteil: warm.,холодный,холодний,cold,froid,بارد,بارد,بارد,frío
+305,breit,phrase,wohnung,,Прилагательное. Gegenteil: schmal.,широкий,широкий,wide,large,عريض,عريض,عريض,ancho
+306,schmal,phrase,wohnung,,Прилагательное. Gegenteil: breit.,узкий,вузький,narrow,étroit,ضيّق,ضيّق,ضيّق,estrecho
+307,hoch,phrase,wohnung,,Прилагательное. Gegenteil: niedrig.,высокий,високий,high,haut,عالٍ / مرتفع,عالي,عالي,alto
+308,niedrig,phrase,wohnung,,Прилагательное. Gegenteil: hoch.,низкий,низький,low,bas,منخفض,واطي,واطي,bajo
+309,lang,phrase,wohnung,,Прилагательное. Gegenteil: kurz.,длинный,довгий,long,long,طويل,طويل,طويل,largo
+310,kurz,phrase,wohnung,,Прилагательное. Gegenteil: lang.,короткий,короткий,short,court,قصير,قصير,قصير,corto
+311,modern,phrase,wohnung,x,Прилагательное. Gegenteil: unmodern.,современный,сучасний,modern,moderne,حديث / عصري,عصري / مودارن,حديث / مودرن,moderno
+312,unmodern,phrase,wohnung,,Прилагательное. Gegenteil: modern (приставка un- = не).,несовременный / немодный,несучасний / немодний,old-fashioned,démodé,قديم الطراز,موضة قديمة,موضة قديمة,anticuado
+313,gefallen,phrase,wohnung,,Глагол (a → ä) + Dativ: es gefällt mir / dir / Ihnen.,нравиться,подобатися,to please / to like,plaire,يُعجِب,يعجب,يعجب,gustar
+314,Der Tisch gefällt mir.,phrase,wohnung,,Ед. ч.: gefällt + mir / dir / Ihnen.,Мне нравится стол.,Мені подобається стіл.,I like the table.,La table me plaît.,تعجبني الطاولة.,الطاولة تعجبني.,الطاولة بتعجبني.,Me gusta la mesa.
+315,Die Tür gefällt mir nicht.,phrase,wohnung,,Отрицание: nicht в конце.,Мне не нравится дверь.,Мені не подобаються двері.,I don’t like the door.,La porte ne me plaît pas.,لا يعجبني الباب.,الباب ما يعجبنيش.,الباب ما بعجبني.,No me gusta la puerta.
+316,Die Fenster gefallen mir.,phrase,wohnung,,"Мн. ч. (Plural): gefallen, без ä.",Мне нравятся окна.,Мені подобаються вікна.,I like the windows.,Les fenêtres me plaisent.,تعجبني النوافذ.,الشبابك يعجبوني.,الشبابيك بعجبوني.,Me gustan las ventanas.
+317,Gefällt dir der Kuli?,phrase,wohnung,,Вопрос Ja/Nein: глагол на 1-м месте. Вежливо: Gefällt Ihnen …?,Тебе нравится ручка?,Тобі подобається ручка?,Do you like the pen?,Le stylo te plaît ?,هل يعجبك القلم؟,يعجبك الستيلو؟,بعجبك القلم؟,¿Te gusta el bolígrafo?
+318,Wie gefällt dir der Kuli?,phrase,wohnung,,W-вопрос: глагол на 2-м месте. Ответ: gut / sehr gut / nicht so gut.,Как тебе ручка?,Як тобі ручка?,How do you like the pen?,Comment trouves-tu le stylo ?,ما رأيك في القلم؟,كيفاش تشوف الستيلو؟,شو رأيك بالقلم؟,¿Qué te parece el bolígrafo?
+319,Sehr gut.,phrase,wohnung,,Ответ на Wie gefällt dir …?,Очень хорошо. / Очень нравится.,Дуже добре. / Дуже подобається.,Very good. / Very much.,Très bien. / Beaucoup.,جيد جدًا.,باهي برشا.,منيح كتير.,Muy bien. / Mucho.
+320,Nicht so gut.,phrase,wohnung,,Ответ на Wie gefällt dir …?,Не очень.,Не дуже.,Not so good. / Not so much.,Pas tellement.,ليس جيدًا جدًا.,موش باهي برشا.,مش كتير منيح.,No mucho.
+321,Das ist meine Wohnung.,phrase,wohnung,,die Wohnung → meine (f.).,Это моя квартира.,Це моя квартира.,This is my flat.,C’est mon appartement.,هذه شقتي.,هاذي داري.,هاي شقتي.,Este es mi piso.
+322,Sie ist klein und dunkel.,phrase,wohnung,,die Wohnung → sie (она).,Она маленькая и тёмная.,Вона маленька й темна.,It is small and dark.,Il est petit et sombre.,هي صغيرة ومظلمة.,هي صغيرة ومظلمة.,هي زغيرة ومعتمة.,Es pequeño y oscuro.
+323,Das ist ein Wohnzimmer. Es ist groß und hell.,phrase,wohnung,,das Wohnzimmer → ein / es (оно).,Это гостиная. Она большая и светлая.,Це вітальня. Вона велика й світла.,This is a living room. It is big and bright.,C’est un salon. Il est grand et clair.,هذه غرفة معيشة. هي كبيرة ومضيئة.,هاذي صالة. هي كبيرة وفيها الضو.,هاد صالون. هو كبير ومنوّر.,Esto es un salón. Es grande y luminoso.
+324,Kuli,der,klassenzimmer,,der (m.) — сокращение от der Kugelschreiber.,ручка (разг.),ручка (розм.),pen (biro),stylo,قلم حبر جاف,ستيلو,قلم ناشف,boli
+325,Adjektiv,das,klassenzimmer,x,das (n.) — das Adjektiv = das Wiewort (слово «какой?»).,прилагательное,прикметник,adjective,adjectif,صفة,صفة,صفة,adjetivo
+326,Gegenteil,das,klassenzimmer,,"das (n.) — das Gegenteil, мн. ч. die Gegenteile.",противоположность,протилежність,opposite,contraire,عكس,عكس,عكس,lo contrario / antónimo
 206,Wohnung,die,wohnung,,die (f.) — суффикс -ung всегда женского рода.,квартира,квартира,flat / apartment,appartement,شقة,دار / أبارتمان,شقة / بيت,piso / apartamento
 207,Traumwohnung,die,wohnung,,die (f.) — от die Wohnung (-ung).,квартира мечты,квартира мрії,dream flat,appartement de rêve,شقة الأحلام,دار الأحلام,شقة الأحلام,piso de ensueño
 208,Haus,das,wohnung,,das (n.) — дом среднего рода (das Haus).,дом,будинок,house,maison,بيت / منزل,دار,بيت,casa
