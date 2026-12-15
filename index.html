@@ -189,6 +189,12 @@
           </div>
         </div>
 
+        <!-- Lesson filter -->
+        <div class="space-y-1.5">
+          <div id="lessonLabel" class="text-[11px] font-extrabold text-amber-300/90 uppercase tracking-wider">Лекция</div>
+          <div class="lesson-bar flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+        </div>
+
         <!-- Multi-select Categories -->
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs font-extrabold">
@@ -348,6 +354,7 @@
     <!-- ============================================================ -->
     <section id="view-blitz" class="mode-view hidden flex-1 flex flex-col justify-between max-w-md w-full mx-auto">
       <div class="flex items-center justify-between gap-2 mb-2">
+      <div class="lesson-bar flex gap-1.5 mb-2.5 overflow-x-auto no-scrollbar"></div>
         <div id="blitzSubcats" class="flex gap-1.5 overflow-x-auto no-scrollbar flex-1"></div>
         <div class="px-3 py-1.5 rounded-2xl bg-[#1F2B4B] border-2 border-[#35487A] text-xs font-black text-amber-300 shrink-0" dir="ltr">
           🔥 <span id="blitzStreak">0</span>
@@ -442,6 +449,7 @@
       </div>
 
       <!-- Category Chips -->
+      <div class="lesson-bar flex gap-1.5 mb-2.5 overflow-x-auto no-scrollbar"></div>
       <div id="dictSubcats" class="flex gap-1.5 mb-2.5 overflow-x-auto no-scrollbar"></div>
 
       <!-- Search + Article Filter -->
@@ -1045,6 +1053,15 @@
         { id: 258, de: 'Meine Traumwohnung hat fünf Zimmer!', art: 'phrase', cat: 'wohnung', rule: 'die Wohnung → meine (f.).', tr: { ru: 'В моей квартире мечты пять комнат!', uk: 'У моїй квартирі мрії п’ять кімнат!', en: 'My dream flat has five rooms!', fr: 'Mon appartement de rêve a cinq pièces !', ar: 'شقة أحلامي فيها خمس غرف!', tn: 'دار أحلامي فيها خمسة بيوت!', ps: 'شقة أحلامي فيها خمس أوض!', es: '¡Mi piso de ensueño tiene cinco habitaciones!' } }
       ];
 
+      // === LESSONS (Lektionen): word ids per lesson ===
+      const LESSON_IDS = {
+        // 206-326 + words from the same lesson that were already in the list
+        4: [...Array.from({ length: 121 }, (_, i) => 206 + i), 1, 19, 30, 32, 37, 171, 179]
+      };
+      const LESSON_BY_ID = {};
+      Object.keys(LESSON_IDS).forEach(l => LESSON_IDS[l].forEach(id => { LESSON_BY_ID[id] = Number(l); }));
+      WORDS.forEach(w => { if (LESSON_BY_ID[w.id]) w.lek = LESSON_BY_ID[w.id]; });
+
       // === 4. CONTEXT QUEST SCENARIOS ===
       const QUESTS = [
         {
@@ -1185,7 +1202,7 @@
       }
 
       // === BASE WORDS FROM GOOGLE SHEET (sheet "base") ===
-      // Columns: id, de, art, cat, cognate, rule, ru, uk, en, fr, ar, tn, ps, es
+      // Columns: id, de, art, cat, cognate, rule, ru, uk, en, fr, ar, tn, ps, es, lek (lesson number)
       const BASE_CACHE_KEY = 'ddd_base_words_v1';
 
       function setBaseWords(rows) {
@@ -1214,6 +1231,9 @@
             || (art === 'phrase' ? de : art + ' ' + de) + ' — ' + (tr.ru || Object.values(tr)[0]);
           const word = { id, de, art, cat: ALL_CATS.includes(cat) ? cat : 'alltag', rule, tr };
           if (['true', '1', 'x', 'да', 'yes'].includes(String(r.cognate).trim().toLowerCase())) word.cognate = true;
+          // No "lek" column in the sheet: use the built-in lesson numbers
+          const lek = r.lek === undefined ? LESSON_BY_ID[id] : parseInt(r.lek, 10);
+          if (lek > 0) word.lek = lek;
           list.push(word);
         });
         // Safety: ignore an empty or broken sheet and keep the current words
@@ -1248,6 +1268,7 @@
       // === 5. STATE & SAFE STORAGE ===
       let state = {
         lang: 'ru',
+        lesson: 'all',
         weights: {}
       };
 
@@ -1257,6 +1278,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed.lang && UI_TEXT[parsed.lang]) state.lang = parsed.lang;
+            if (Number.isInteger(parsed.lesson)) state.lesson = parsed.lesson;
             if (parsed.weights && typeof parsed.weights === 'object') state.weights = parsed.weights;
           }
         } catch (e) {}
@@ -1343,6 +1365,39 @@
       let selectedCardCats = new Set(ALL_CATS);
       let subCat = 'all';
 
+      const LESSON_LABEL = { ru: 'Лекция', uk: 'Лекція', en: 'Lesson', fr: 'Leçon', ar: 'الدرس', tn: 'الدرس', ps: 'الدرس', es: 'Lección' };
+
+      function getLessons() {
+        return [...new Set(WORDS.map(w => w.lek).filter(Boolean))].sort((a, b) => a - b);
+      }
+
+      // A saved lesson that no longer exists counts as "all"
+      function inLesson(w) {
+        return state.lesson === 'all' || w.lek === state.lesson;
+      }
+
+      function renderLessonBars() {
+        const lessons = getLessons();
+        if (!lessons.includes(state.lesson)) state.lesson = 'all';
+        const chip = (val, label) => `<button data-action="set-lesson" data-lesson="${val}" class="px-3 py-1.5 rounded-xl text-xs font-black shrink-0 cursor-pointer ${state.lesson === val ? 'bg-amber-400 text-[#18223A]' : 'bg-[#1F2B4B] border border-[#35487A] text-slate-300'}">${label}</button>`;
+        const html = chip('all', UI_TEXT[state.lang].allShort) + lessons.map(l => chip(l, `<span dir="ltr">Lektion ${l}</span>`)).join('');
+        document.querySelectorAll('.lesson-bar').forEach(el => { el.innerHTML = html; });
+        document.getElementById('lessonLabel').textContent = LESSON_LABEL[state.lang];
+      }
+
+      function setLesson(val) {
+        state.lesson = val === 'all' ? 'all' : Number(val);
+        saveState();
+        selectedCardCats = new Set(ALL_CATS);
+        if (!WORDS.some(w => inLesson(w) && w.cat === subCat)) subCat = 'all';
+        renderLessonBars();
+        renderCardCategories();
+        renderSubcatBars();
+        updateCardSetupUI();
+        if (currentMode === 'blitz') nextBlitz();
+        if (currentMode === 'dict') renderDict();
+      }
+
       function applyLanguage() {
         const lang = state.lang;
         const t = UI_TEXT[lang];
@@ -1368,6 +1423,7 @@
         document.getElementById('totalBadge').textContent = WORDS.length;
 
 
+        renderLessonBars();
         renderCardCategories();
         renderSubcatBars();
         updateCardSetupUI();
@@ -1377,7 +1433,8 @@
         const t = UI_TEXT[state.lang];
         const container = document.getElementById('cardCatsContainer');
         container.innerHTML = ALL_CATS.map(cat => {
-          const count = WORDS.filter(w => w.cat === cat).length;
+          const count = WORDS.filter(w => w.cat === cat && inLesson(w)).length;
+          if (!count) return '';
           return `
             <button data-action="toggle-card-cat" data-cat="${cat}" id="ccat-${cat}" class="ccat-btn flex items-center justify-between px-3.5 py-2 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-[#FCF7EC] font-extrabold text-xs sm:text-sm cursor-pointer transition">
               <span>${t.cats[cat]} <span class="text-slate-300 font-semibold">(${count})</span></span>
@@ -1390,7 +1447,8 @@
       function renderSubcatBars() {
         const t = UI_TEXT[state.lang];
         const buildChips = (isNounOnly) => {
-          const catsToUse = isNounOnly ? ALL_CATS.filter(c => c !== 'alltag') : ALL_CATS;
+          const catsToUse = ALL_CATS.filter(c =>
+            !(isNounOnly && c === 'alltag') && WORDS.some(w => w.cat === c && inLesson(w)));
           const allBtn = `<button data-action="set-subcat" data-cat="all" class="subcat-btn px-3 py-1.5 rounded-xl text-xs font-black shrink-0 cursor-pointer ${subCat === 'all' ? 'bg-[#FCF7EC] text-[#18223A]' : 'bg-[#1F2B4B] border border-[#35487A] text-slate-300'}">${t.allShort}</button>`;
           const catBtns = catsToUse.map(c => `
             <button data-action="set-subcat" data-cat="${c}" class="subcat-btn px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer ${subCat === c ? 'bg-[#FCF7EC] text-[#18223A]' : 'bg-[#1F2B4B] border border-[#35487A] text-slate-300'}">${t.cats[c]}</button>
@@ -1441,7 +1499,7 @@
       };
 
       function getSelectedCardsPool() {
-        return WORDS.filter(w => selectedCardCats.has(w.cat));
+        return WORDS.filter(w => selectedCardCats.has(w.cat) && inLesson(w));
       }
 
       function updateCardSetupUI() {
@@ -1750,7 +1808,9 @@
       let blitzStreak = 0;
 
       function getSubPool(nounsOnly) {
-        const base = nounsOnly ? NOUN_WORDS : WORDS;
+        const all = nounsOnly ? NOUN_WORDS : WORDS;
+        const lessonWords = all.filter(inLesson);
+        const base = lessonWords.length > 0 ? lessonWords : all;
         if (subCat === 'all') return base;
         const filtered = base.filter(w => w.cat === subCat);
         return filtered.length > 0 ? filtered : base;
@@ -2011,8 +2071,9 @@
         else if (action === 'toggle-card-cat') {
           const cat = el.dataset.cat;
           if (selectedCardCats.has(cat)) {
-            if (selectedCardCats.size === 1) return;
             selectedCardCats.delete(cat);
+            // Keep at least one category with words selected
+            if (getSelectedCardsPool().length === 0) selectedCardCats.add(cat);
           } else {
             selectedCardCats.add(cat);
           }
@@ -2048,6 +2109,9 @@
         }
         else if (action === 'rate-card') {
           rateCard(el.dataset.known === '1');
+        }
+        else if (action === 'set-lesson') {
+          setLesson(el.dataset.lesson);
         }
         else if (action === 'set-subcat') {
           subCat = el.dataset.cat;
@@ -2185,7 +2249,9 @@
 
       function refreshAfterWordsChange() {
         document.getElementById('totalBadge').textContent = WORDS.length;
+        renderLessonBars();
         renderCardCategories();
+        renderSubcatBars();
         updateCardSetupUI();
         if (currentMode === 'dict') renderDict();
       }

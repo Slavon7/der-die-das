@@ -44,7 +44,7 @@ function readWords_() {
     .filter(w => w.de && w.tr && ARTS.indexOf(w.art) !== -1);
 }
 
-// Main word list: sheet "base" (columns: id, de, art, cat, cognate, rule, ru, uk, en, fr, ar, tn, ps, es)
+// Main word list: sheet "base" (columns: id, de, art, cat, cognate, rule, ru, uk, en, fr, ar, tn, ps, es, lek)
 function readBase_() {
   const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(BASE_SHEET_NAME);
   if (!sh) return [];
