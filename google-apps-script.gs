@@ -5,6 +5,7 @@
 // «Запуск от имени»: Я, «Доступ»: Все. Скопируй URL (…/exec).
 
 const SHEET_NAME = 'words';
+const BASE_SHEET_NAME = 'base';
 const ARTS = ['der', 'die', 'das', 'phrase'];
 const CATS = ['klassenzimmer', 'gemuese', 'obst', 'lebensmittel', 'wohnung', 'alltag'];
 const LANGS = ['ru', 'uk', 'en', 'fr', 'ar', 'tn', 'ps', 'es'];
@@ -43,8 +44,24 @@ function readWords_() {
     .filter(w => w.de && w.tr && ARTS.indexOf(w.art) !== -1);
 }
 
+// Main word list: sheet "base" (columns: id, de, art, cat, cognate, rule, ru, uk, en, fr, ar, tn, ps, es)
+function readBase_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(BASE_SHEET_NAME);
+  if (!sh) return [];
+  const values = sh.getDataRange().getDisplayValues();
+  if (values.length < 2) return [];
+  const head = values[0].map(h => String(h).trim().toLowerCase());
+  return values.slice(1)
+    .map(r => {
+      const o = {};
+      head.forEach((h, i) => { if (h) o[h] = String(r[i]).trim(); });
+      return o;
+    })
+    .filter(o => o.de && ARTS.indexOf((o.art = o.art.toLowerCase())) !== -1);
+}
+
 function doGet() {
-  return json_({ ok: true, words: readWords_() });
+  return json_({ ok: true, words: readWords_(), base: readBase_() });
 }
 
 function doPost(e) {
