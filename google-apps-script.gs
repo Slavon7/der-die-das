@@ -7,7 +7,7 @@
 const SHEET_NAME = 'words';
 const BASE_SHEET_NAME = 'base';
 const ARTS = ['der', 'die', 'das', 'phrase'];
-const CATS = ['klassenzimmer', 'gemuese', 'obst', 'lebensmittel', 'wohnung', 'alltag'];
+const CATS = ['klassenzimmer', 'gemuese', 'obst', 'lebensmittel', 'wohnung', 'tag', 'alltag'];
 const LANGS = ['ru', 'uk', 'en', 'fr', 'ar', 'tn', 'ps', 'es'];
 const MAX_WORDS = 2000;
 

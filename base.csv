@@ -24,7 +24,7 @@ id,de,art,cat,cognate,rule,ru,uk,en,fr,ar,tn,ps,es,lek
 23,Tasche,die,klassenzimmer,,die (f.) — окончание -e (die Tasche).,сумка,сумка,bag,sac,حقيبة,صاك,شنتة,bolso / bolsa,
 24,Heizung,die,klassenzimmer,,die (f.) — суффикс -ung всегда женского рода.,батарея / отопление,батарея / опалення,heating / radiator,chauffage,تدفئة,شوفاج,تدفئة / صوبة,calefacción / radiador,
 25,Jacke,die,klassenzimmer,,die (f.) — окончание -e (die Jacke).,куртка,куртка,jacket,veste,سترة / معطف,فيستة / جاكيت,جاكيت,chaqueta,
-26,Uhr,die,klassenzimmer,,die (f.) — часы женского рода (die Uhr).,часы,годинник,clock / watch,horloge / montre,ساعة,منقالة / ساعة,ساعة,reloj,
+26,Uhr,die,klassenzimmer,,die (f.) — часы женского рода (die Uhr).,часы,годинник,clock / watch,horloge / montre,ساعة,منقالة / ساعة,ساعة,reloj,5
 27,Wand,die,klassenzimmer,,die (f.) — стена женского рода (die Wand).,стена,стіна,wall,mur,حائط / جدار,حيط,حيط,pared,
 28,Decke,die,klassenzimmer,,die (f.) — окончание -e (die Decke).,потолок / одеяло,стеля / ковдра,ceiling / blanket,plafond / couverture,سقف / بطانية,سقف / غطاء,سقف / حرام,techo / manta,
 29,Garderobe,die,klassenzimmer,x,die (f.) — окончание -e (die Garderobe).,гардероб / вешалка,гардероб / вішалка,coat rack / wardrobe,vestiaire,علاقة ملابس,علّاقة دبش,علّاقة أواعي,perchero / guardarropa,
@@ -81,7 +81,7 @@ id,de,art,cat,cognate,rule,ru,uk,en,fr,ar,tn,ps,es,lek
 80,Radieschen,das,gemuese,,das (n.) — суффикс -chen всегда средний род.,редис,редиска,radish,radis,فجل,فجل,فجل,rábano,
 81,Pflaume,die,obst,,die (f.) — окончание -e (die Pflaume).,слива,слива,plum,prune,برقوق,عوينة,خوخ / برقوق,ciruela,
 82,Birne,die,obst,,die (f.) — окончание -e (die Birne).,груша,груша,pear,poire,كمثرى,إنجاص,إجاص,pera,
-83,Banane,die,obst,x,die (f.) — окончание -e (die Banane).,банан,банан,banana,banane,موز,بنان / موز,موز,plátano,
+83,Banane,die,obst,x,die (f.) — окончание -e (die Banane).,банан,банан,banana,banane,موز,بنان / موز,موز,plátano,5
 84,Traube,die,obst,,die (f.) — окончание -e (die Traube).,виноград,виноград,grape,raisin,عنب,عنب,عنب,uva,
 85,Mango,die,obst,x,die (f.) — экзотические фрукты женского рода.,манго,манго,mango,mangue,مانجو,مانغو,مانجا,mango,
 86,Papaya,die,obst,x,die (f.) — папайя женского рода.,папайя,папая,papaya,papaye,بابايا,بابايا,بابايا,papaya,
@@ -272,6 +272,83 @@ id,de,art,cat,cognate,rule,ru,uk,en,fr,ar,tn,ps,es,lek
 324,Kuli,der,klassenzimmer,,der (m.) — сокращение от der Kugelschreiber.,ручка (разг.),ручка (розм.),pen (biro),stylo,قلم حبر جاف,ستيلو,قلم ناشف,boli,4
 325,Adjektiv,das,klassenzimmer,x,das (n.) — das Adjektiv = das Wiewort (слово «какой?»).,прилагательное,прикметник,adjective,adjectif,صفة,صفة,صفة,adjetivo,4
 326,Gegenteil,das,klassenzimmer,,"das (n.) — das Gegenteil, мн. ч. die Gegenteile.",противоположность,протилежність,opposite,contraire,عكس,عكس,عكس,lo contrario / antónimo,4
+327,Tag,der,tag,,der (m.) — дни и части суток мужского рода (кроме die Nacht).,день,день,day,jour,يوم,نهار,يوم / نهار,día,5
+328,Morgen,der,tag,,der (m.) — части суток: am Morgen (5–8 Uhr).,утро,ранок,morning,matin,صباح,صباح,صبح,mañana (temprano),5
+329,Vormittag,der,tag,,der (m.) — am Vormittag (8–11:59 Uhr).,первая половина дня,перша половина дня,late morning,matinée,قبل الظهر,قبل الظهر,قبل الظهر,media mañana,5
+330,Mittag,der,tag,,der (m.) — am Mittag (12 Uhr).,полдень,полудень,noon / midday,midi,ظهر,القايلة / الظهر,الظهر,mediodía,5
+331,Nachmittag,der,tag,,der (m.) — am Nachmittag (13–17 Uhr).,вторая половина дня,друга половина дня,afternoon,après-midi,بعد الظهر,العشية,بعد الظهر,tarde,5
+332,Abend,der,tag,,der (m.) — am Abend (18–21 Uhr).,вечер,вечір,evening,soir,مساء,عشية / ليل,مسا,tarde-noche,5
+333,Nacht,die,tag,,die (f.) — исключение! in der Nacht (22–4 Uhr).,ночь,ніч,night,nuit,ليل,ليل,ليل,noche,5
+334,Montag,der,tag,,der (m.) — дни недели мужского рода: am Montag.,понедельник,понеділок,Monday,lundi,الإثنين,نهار الاثنين,الاثنين,lunes,5
+335,Januar,der,tag,,der (m.) — месяцы мужского рода: im Januar.,январь,січень,January,janvier,يناير / كانون الثاني,جانفي,كانون التاني,enero,5
+336,Dezember,der,tag,,der (m.) — месяцы мужского рода: im Dezember.,декабрь,грудень,December,décembre,ديسمبر / كانون الأول,ديسمبر,كانون الأول,diciembre,5
+337,Viertel,das,tag,,das (n.) — дроби: das Viertel (четверть).,четверть,чверть,quarter,quart,ربع,ربع,ربع,cuarto,5
+338,Kita,die,tag,,die (f.) — сокращение от die Kindertagesstätte.,детский сад,дитячий садок,daycare / nursery,crèche,حضانة,محضنة / روضة,حضانة / روضة,guardería,5
+339,Anzeige,die,tag,,die (f.) — окончание -e (die Anzeige).,объявление,оголошення,advert / ad,annonce,إعلان,إعلان,إعلان,anuncio,5
+340,Fahrrad,das,tag,,das (n.) — от das Rad (колесо).,велосипед,велосипед,bicycle,vélo,دراجة,بشكليطة,بسكليت,bicicleta,5
+341,Kino,das,tag,x,das (n.) — слова на -o: das Kino.,кино / кинотеатр,кіно / кінотеатр,cinema,cinéma,سينما,سينما,سينما,cine,5
+342,Film,der,tag,x,der (m.) — фильм мужского рода (der Film).,фильм,фільм,film / movie,film,فيلم,فيلم,فيلم,película,5
+343,Musik,die,tag,x,die (f.) — музыка женского рода (die Musik).,музыка,музика,music,musique,موسيقى,موسيقى,موسيقى,música,5
+344,Sport,der,tag,x,der (m.) — спорт мужского рода (der Sport).,спорт,спорт,sport,sport,رياضة,سبور / رياضة,رياضة,deporte,5
+345,Kind,das,tag,,"das (n.) — das Kind, мн. ч. die Kinder.",ребёнок,дитина,child,enfant,طفل,صغير,ولد / طفل,niño,5
+346,Zeitinformation,die,tag,,die (f.) — суффикс -ion всегда женского рода.,указание времени,вказівка часу,time expression,indication de temps,ظرف الزمان,وقت,تحديد الوقت,indicación de tiempo,5
+347,Subjekt,das,tag,,das (n.) — подлежащее (das Subjekt).,подлежащее,підмет,subject,sujet,فاعل,فاعل,فاعل,sujeto,5
+348,Verb,das,tag,x,das (n.) — das Verb (глагол).,глагол,дієслово,verb,verbe,فعل,فعل,فعل,verbo,5
+349,Objekt,das,tag,x,das (n.) — дополнение (das Objekt).,дополнение (объект),додаток (об’єкт),object,complément (objet),مفعول به,مفعول به,مفعول به,objeto / complemento,5
+350,aufstehen,phrase,tag,,Отделяемая приставка: ich stehe um 6 Uhr auf.,вставать,вставати,to get up,se lever,يستيقظ / ينهض,يقوم,يفيق / يقوم,levantarse,5
+351,Zähne putzen,phrase,tag,,ich putze Zähne (die Zähne — зубы).,чистить зубы,чистити зуби,to brush teeth,se brosser les dents,ينظّف أسنانه,يغسل سنينه,يفرشي سنانه,cepillarse los dientes,5
+352,duschen,phrase,tag,,Глагол: ich dusche.,принимать душ,приймати душ,to shower,se doucher,يستحمّ,يدوّش,يتحمّم / ياخد دوش,ducharse,5
+353,frühstücken,phrase,tag,,Глагол: ich frühstücke.,завтракать,снідати,to have breakfast,prendre le petit-déjeuner,يفطر,يفطر الصباح,يفطر,desayunar,5
+354,essen,phrase,tag,,"Глагол (e → i): du isst, er isst.",есть / кушать,їсти,to eat,manger,يأكل,ياكل,ياكل,comer,5
+355,trinken,phrase,tag,,Глагол: ich trinke.,пить,пити,to drink,boire,يشرب,يشرب,يشرب,beber,5
+356,kaufen,phrase,tag,,Глагол: ich kaufe.,покупать,купувати,to buy,acheter,يشتري,يشري,يشتري,comprar,5
+357,einkaufen,phrase,tag,,Отделяемая приставка: ich kaufe ein.,делать покупки (продукты),робити покупки,to go shopping,faire les courses,يتسوّق,يقضي,يتسوّق,hacer la compra,5
+358,kochen,phrase,tag,,Глагол: ich koche.,готовить (еду),готувати (їжу),to cook,cuisiner,يطبخ,يطيّب,يطبخ,cocinar,5
+359,spülen,phrase,tag,,Глагол: ich spüle (das Geschirr).,мыть посуду,мити посуд,to wash the dishes,faire la vaisselle,يغسل الصحون,يغسل الماعون,يجلي,fregar los platos,5
+360,schreiben,phrase,tag,,Глагол: ich schreibe.,писать,писати,to write,écrire,يكتب,يكتب,يكتب,escribir,5
+361,lernen,phrase,tag,,Глагол: ich lerne.,учить / учиться,вчити / вчитися,to learn / study,apprendre,يتعلّم,يقرا / يتعلّم,يتعلّم,aprender / estudiar,5
+362,denken,phrase,tag,,Глагол: ich denke.,думать,думати,to think,penser,يفكّر,يخمّم,يفكّر,pensar,5
+363,lachen,phrase,tag,,Глагол: ich lache.,смеяться,сміятися,to laugh,rire,يضحك,يضحك,يضحك,reír,5
+364,sehen,phrase,tag,,"Глагол (e → ie): du siehst, er sieht.",видеть / смотреть,бачити / дивитися,to see / watch,voir,يرى,يشوف,يشوف,ver,5
+365,fernsehen,phrase,tag,,Отделяемая приставка (e → ie): er sieht fern.,смотреть телевизор,дивитися телевізор,to watch TV,regarder la télé,يشاهد التلفاز,يتفرّج في التلفزة,يحضر تلفزيون,ver la tele,5
+366,telefonieren,phrase,tag,,Глагол: ich telefoniere (mit + Dativ).,говорить по телефону,розмовляти по телефону,to talk on the phone,téléphoner,يتحدّث بالهاتف,يتكلّم في التليفون,يحكي بالتلفون,hablar por teléfono,5
+367,anrufen,phrase,tag,,Отделяемая приставка: ich rufe dich an.,звонить (кому-то),дзвонити (комусь),to call (someone),appeler,يتصل بـ,يطلب / يكلّم,يتّصل,llamar (por teléfono),5
+368,tanzen,phrase,tag,,Глагол: ich tanze.,танцевать,танцювати,to dance,danser,يرقص,يشطح,يرقص,bailar,5
+369,singen,phrase,tag,,Глагол: ich singe.,петь,співати,to sing,chanter,يغنّي,يغنّي,يغنّي,cantar,5
+370,schwimmen,phrase,tag,,Глагол: ich schwimme.,плавать,плавати,to swim,nager,يسبح,يعوم,يسبح,nadar,5
+371,Fahrrad fahren,phrase,tag,,fahren (a → ä): er fährt Fahrrad.,кататься на велосипеде,кататися на велосипеді,to ride a bike,faire du vélo,يركب الدراجة,يسوق البشكليطة,يسوق بسكليت,montar en bici,5
+372,Sport machen,phrase,tag,,machen: ich mache Sport.,заниматься спортом,займатися спортом,to do sport,faire du sport,يمارس الرياضة,يعمل سبور,يعمل رياضة,hacer deporte,5
+373,spazieren gehen,phrase,tag,,ich gehe spazieren.,гулять,гуляти,to go for a walk,se promener,يتمشّى,يحوّس,يتمشّى,pasear,5
+374,Musik hören,phrase,tag,,hören: ich höre Musik.,слушать музыку,слухати музику,to listen to music,écouter de la musique,يستمع إلى الموسيقى,يسمع موسيقى,يسمع موسيقى,escuchar música,5
+375,ins Kino gehen,phrase,tag,,in + das Kino = ins Kino (куда? Akkusativ).,ходить в кино,ходити в кіно,to go to the cinema,aller au cinéma,يذهب إلى السينما,يمشي للسينما,يروح عالسينما,ir al cine,5
+376,einen Film sehen,phrase,tag,,der Film → einen Film (Akkusativ).,смотреть фильм,дивитися фільм,to watch a film,regarder un film,يشاهد فيلمًا,يتفرّج في فيلم,يحضر فيلم,ver una película,5
+377,rauchen,phrase,tag,,Глагол: ich rauche.,курить,курити,to smoke,fumer,يدخّن,يتكيّف,يدخّن,fumar,5
+378,früh,phrase,tag,,Наречие. Gegenteil: spät.,рано,рано,early,tôt,مبكرًا,بكري,بكير,temprano,5
+379,spät,phrase,tag,,Наречие. Gegenteil: früh.,поздно,пізно,late,tard,متأخرًا,معطّل / مخر,متأخر,tarde,5
+380,circa,phrase,tag,,ca. = примерно (circa 8 Uhr).,примерно / около,приблизно / близько,about / approximately,environ,حوالي,تقريبًا,تقريبًا,aproximadamente,5
+381,heute,phrase,tag,,Наречие времени.,сегодня,сьогодні,today,aujourd’hui,اليوم,اليوم,اليوم,hoy,5
+382,Wann?,phrase,tag,,Вопрос о времени. Ответ: am / im / um …,Когда?,Коли?,When?,Quand ?,متى؟,وقتاش؟,إمتى؟,¿Cuándo?,5
+383,am Montag,phrase,tag,,am + дни недели и части суток.,в понедельник,у понеділок,on Monday,lundi,يوم الإثنين,نهار الاثنين,يوم الاثنين,el lunes,5
+384,am Morgen,phrase,tag,,am + части суток (но: in der Nacht).,утром,вранці,in the morning,le matin,في الصباح,في الصباح,الصبح,por la mañana,5
+385,am Nachmittag,phrase,tag,,am + части суток.,после обеда / днём,по обіді / вдень,in the afternoon,l’après-midi,بعد الظهر,في العشية,بعد الظهر,por la tarde,5
+386,in der Nacht,phrase,tag,,Исключение: in der Nacht (die Nacht).,ночью,вночі,at night,la nuit,في الليل,في الليل,بالليل,por la noche,5
+387,im Januar,phrase,tag,,im + месяцы (in + dem = im).,в январе,у січні,in January,en janvier,في يناير,في جانفي,بكانون التاني,en enero,5
+388,um 6 Uhr,phrase,tag,,um + точное время.,в 6 часов,о 6 годині,at 6 o’clock,à 6 heures,في الساعة السادسة,على الستة,عالساعة ستة,a las 6,5
+389,von 8 bis 12 Uhr,phrase,tag,,von … bis … = с … до …,с 8 до 12 часов,з 8 до 12 години,from 8 to 12 o’clock,de 8 h à 12 h,من الثامنة إلى الثانية عشرة,من الثمنية للاثني عشر,من تمانة لاتناعش,de 8 a 12,5
+390,von Januar bis Dezember,phrase,tag,,von … bis … = с … по …,с января по декабрь,з січня по грудень,from January to December,de janvier à décembre,من يناير إلى ديسمبر,من جانفي لديسمبر,من كانون التاني لكانون الأول,de enero a diciembre,5
+391,Wie viel Uhr ist es?,phrase,tag,,Вопрос о времени. Ответ: Es ist …,Который час?,Котра година?,What time is it?,Quelle heure est-il ?,كم الساعة؟,قدّاش الوقت؟,قديش الساعة؟,¿Qué hora es?,5
+392,Es ist 11 Uhr.,phrase,tag,,Es ist + число + Uhr.,Сейчас 11 часов.,Зараз 11 година.,It is 11 o’clock.,Il est 11 heures.,الساعة الحادية عشرة.,الوقت الحداش.,الساعة حدعش.,Son las 11.,5
+393,Es ist fünf nach elf.,phrase,tag,,nach = после (11:05).,Пять минут двенадцатого (11:05).,П’ять хвилин на дванадцяту (11:05).,It is five past eleven.,Il est onze heures cinq.,الساعة الحادية عشرة وخمس دقائق.,الحداش و درج.,حدعش وخمسة.,Son las once y cinco.,5
+394,Es ist Viertel nach elf.,phrase,tag,,Viertel nach = четверть после (11:15).,Четверть двенадцатого (11:15).,Чверть на дванадцяту (11:15).,It is quarter past eleven.,Il est onze heures et quart.,الساعة الحادية عشرة والربع.,الحداش و ربع.,حدعش وربع.,Son las once y cuarto.,5
+395,Es ist halb zwölf.,phrase,tag,,Внимание: halb zwölf = 11:30 (половина двенадцатого)!,Половина двенадцатого (11:30).,Пів на дванадцяту (11:30).,It is half past eleven.,Il est onze heures et demie.,الساعة الحادية عشرة والنصف.,الحداش و نص.,حدعش ونص.,Son las once y media.,5
+396,Es ist Viertel vor zwölf.,phrase,tag,,Viertel vor = без четверти (11:45).,Без четверти двенадцать (11:45).,За чверть дванадцята (11:45).,It is quarter to twelve.,Il est midi moins le quart.,الساعة الثانية عشرة إلا ربعًا.,الاثني عشر غير ربع.,اتناعش إلا ربع.,Son las doce menos cuarto.,5
+397,Es ist fünf vor elf.,phrase,tag,,vor = до (10:55).,Без пяти одиннадцать (10:55).,За п’ять одинадцята (10:55).,It is five to eleven.,Il est onze heures moins cinq.,الساعة الحادية عشرة إلا خمس دقائق.,الحداش غير درج.,حدعش إلا خمسة.,Son las once menos cinco.,5
+398,Vera steht um 6 Uhr auf.,phrase,tag,,Отделяемая приставка auf уходит в конец.,Вера встаёт в 6 часов.,Віра встає о 6 годині.,Vera gets up at 6 o’clock.,Vera se lève à 6 heures.,تستيقظ فيرا في الساعة السادسة.,فيرا تقوم على الستة.,فيرا بتفيق عالستة.,Vera se levanta a las 6.,5
+399,Um 6 Uhr steht Vera auf.,phrase,tag,,"Время на 1-м месте → глагол на 2-м, потом подлежащее.",В 6 часов Вера встаёт.,О 6 годині Віра встає.,At 6 o’clock Vera gets up.,"À 6 heures, Vera se lève.",في الساعة السادسة تستيقظ فيرا.,على الستة فيرا تقوم.,عالستة بتفيق فيرا.,A las 6 se levanta Vera.,5
+400,Vera bringt um Viertel nach 7 die Kinder in die Kita.,phrase,tag,,Порядок: подлежащее – глагол – время – объект – место.,Вера в четверть восьмого отводит детей в детсад.,Віра о чверть на восьму відводить дітей у садок.,At quarter past 7 Vera takes the children to daycare.,"À 7 h 15, Vera emmène les enfants à la crèche.",تأخذ فيرا الأطفال إلى الحضانة في السابعة والربع.,فيرا تهز الصغار للمحضنة على السبعة و ربع.,فيرا بتوخد الولاد عالحضانة الساعة سبعة وربع.,Vera lleva a los niños a la guardería a las 7 y cuarto.,5
+401,Du kochst am Nachmittag.,phrase,tag,,Подлежащее (du) – глагол (kochst) – время.,Ты готовишь после обеда.,Ти готуєш по обіді.,You cook in the afternoon.,Tu cuisines l’après-midi.,أنت تطبخ بعد الظهر.,إنت تطيّب في العشية.,إنت بتطبخ بعد الظهر.,Cocinas por la tarde.,5
+402,Am Nachmittag kochst du.,phrase,tag,,"Время на 1-м месте → глагол на 2-м, подлежащее после.",После обеда ты готовишь.,По обіді ти готуєш.,In the afternoon you cook.,"L’après-midi, tu cuisines.",بعد الظهر تطبخ أنت.,في العشية تطيّب إنت.,بعد الظهر بتطبخ إنت.,Por la tarde cocinas tú.,5
+403,Ich esse eine Banane.,phrase,tag,,Объект в Akkusativ: die Banane → eine Banane.,Я ем банан.,Я їм банан.,I eat a banana.,Je mange une banane.,آكل موزة.,ناكل بنانة.,باكل موزة.,Como un plátano.,5
 206,Wohnung,die,wohnung,,die (f.) — суффикс -ung всегда женского рода.,квартира,квартира,flat / apartment,appartement,شقة,دار / أبارتمان,شقة / بيت,piso / apartamento,4
 207,Traumwohnung,die,wohnung,,die (f.) — от die Wohnung (-ung).,квартира мечты,квартира мрії,dream flat,appartement de rêve,شقة الأحلام,دار الأحلام,شقة الأحلام,piso de ensueño,4
 208,Haus,das,wohnung,,das (n.) — дом среднего рода (das Haus).,дом,будинок,house,maison,بيت / منزل,دار,بيت,casa,4

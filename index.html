@@ -544,6 +544,7 @@
             obst: '🍎 Фрукты',
             lebensmittel: '🛒 Еда и холодильник',
             wohnung: '🏠 Квартира и дом',
+            tag: '⏰ Мой день и время',
             alltag: '💬 Быт и фразы'
           }
         },
@@ -567,6 +568,7 @@
             obst: '🍎 Фрукти',
             lebensmittel: '🛒 Їжа та холодильник',
             wohnung: '🏠 Квартира і дім',
+            tag: '⏰ Мій день і час',
             alltag: '💬 Побут і фрази'
           }
         },
@@ -590,6 +592,7 @@
             obst: '🍎 Fruit',
             lebensmittel: '🛒 Food & Fridge',
             wohnung: '🏠 Home & Flat',
+            tag: '⏰ My day & time',
             alltag: '💬 Everyday & Phrases'
           }
         },
@@ -613,6 +616,7 @@
             obst: '🍎 Fruits',
             lebensmittel: '🛒 Nourriture & Frigo',
             wohnung: '🏠 Logement',
+            tag: '⏰ Ma journée & l’heure',
             alltag: '💬 Quotidien & Phrases'
           }
         },
@@ -636,6 +640,7 @@
             obst: '🍎 Frutas',
             lebensmittel: '🛒 Comida y nevera',
             wohnung: '🏠 Casa y piso',
+            tag: '⏰ Mi día y la hora',
             alltag: '💬 Día a día y frases'
           }
         },
@@ -659,6 +664,7 @@
             obst: '🍎 الفواكه',
             lebensmittel: '🛒 الطعام والثلاجة',
             wohnung: '🏠 السكن والبيت',
+            tag: '⏰ يومي والوقت',
             alltag: '💬 الحياة اليومية'
           }
         },
@@ -682,6 +688,7 @@
             obst: '🍎 الغلّة',
             lebensmittel: '🛒 الماكلة والفريجيدار',
             wohnung: '🏠 الدار',
+            tag: '⏰ نهاري والوقت',
             alltag: '💬 كلام يومي'
           }
         },
@@ -705,6 +712,7 @@
             obst: '🍎 الفواكه',
             lebensmittel: '🛒 الأكل والثلاجة',
             wohnung: '🏠 البيت والشقة',
+            tag: '⏰ يومي والوقت',
             alltag: '💬 حكي يومي'
           }
         }
@@ -997,6 +1005,85 @@
         { id: 325, de: 'Adjektiv', art: 'das', cat: 'klassenzimmer', cognate: true, rule: 'das (n.) — das Adjektiv = das Wiewort (слово «какой?»).', tr: { ru: 'прилагательное', uk: 'прикметник', en: 'adjective', fr: 'adjectif', ar: 'صفة', tn: 'صفة', ps: 'صفة', es: 'adjetivo' } },
         { id: 326, de: 'Gegenteil', art: 'das', cat: 'klassenzimmer', rule: 'das (n.) — das Gegenteil, мн. ч. die Gegenteile.', tr: { ru: 'противоположность', uk: 'протилежність', en: 'opposite', fr: 'contraire', ar: 'عكس', tn: 'عكس', ps: 'عكس', es: 'lo contrario / antónimo' } },
 
+        // --- 8. MEIN TAG, LEKTION 5 (77) ---
+        { id: 327, de: 'Tag', art: 'der', cat: 'tag', rule: 'der (m.) — дни и части суток мужского рода (кроме die Nacht).', tr: { ru: 'день', uk: 'день', en: 'day', fr: 'jour', ar: 'يوم', tn: 'نهار', ps: 'يوم / نهار', es: 'día' } },
+        { id: 328, de: 'Morgen', art: 'der', cat: 'tag', rule: 'der (m.) — части суток: am Morgen (5–8 Uhr).', tr: { ru: 'утро', uk: 'ранок', en: 'morning', fr: 'matin', ar: 'صباح', tn: 'صباح', ps: 'صبح', es: 'mañana (temprano)' } },
+        { id: 329, de: 'Vormittag', art: 'der', cat: 'tag', rule: 'der (m.) — am Vormittag (8–11:59 Uhr).', tr: { ru: 'первая половина дня', uk: 'перша половина дня', en: 'late morning', fr: 'matinée', ar: 'قبل الظهر', tn: 'قبل الظهر', ps: 'قبل الظهر', es: 'media mañana' } },
+        { id: 330, de: 'Mittag', art: 'der', cat: 'tag', rule: 'der (m.) — am Mittag (12 Uhr).', tr: { ru: 'полдень', uk: 'полудень', en: 'noon / midday', fr: 'midi', ar: 'ظهر', tn: 'القايلة / الظهر', ps: 'الظهر', es: 'mediodía' } },
+        { id: 331, de: 'Nachmittag', art: 'der', cat: 'tag', rule: 'der (m.) — am Nachmittag (13–17 Uhr).', tr: { ru: 'вторая половина дня', uk: 'друга половина дня', en: 'afternoon', fr: 'après-midi', ar: 'بعد الظهر', tn: 'العشية', ps: 'بعد الظهر', es: 'tarde' } },
+        { id: 332, de: 'Abend', art: 'der', cat: 'tag', rule: 'der (m.) — am Abend (18–21 Uhr).', tr: { ru: 'вечер', uk: 'вечір', en: 'evening', fr: 'soir', ar: 'مساء', tn: 'عشية / ليل', ps: 'مسا', es: 'tarde-noche' } },
+        { id: 333, de: 'Nacht', art: 'die', cat: 'tag', rule: 'die (f.) — исключение! in der Nacht (22–4 Uhr).', tr: { ru: 'ночь', uk: 'ніч', en: 'night', fr: 'nuit', ar: 'ليل', tn: 'ليل', ps: 'ليل', es: 'noche' } },
+        { id: 334, de: 'Montag', art: 'der', cat: 'tag', rule: 'der (m.) — дни недели мужского рода: am Montag.', tr: { ru: 'понедельник', uk: 'понеділок', en: 'Monday', fr: 'lundi', ar: 'الإثنين', tn: 'نهار الاثنين', ps: 'الاثنين', es: 'lunes' } },
+        { id: 335, de: 'Januar', art: 'der', cat: 'tag', rule: 'der (m.) — месяцы мужского рода: im Januar.', tr: { ru: 'январь', uk: 'січень', en: 'January', fr: 'janvier', ar: 'يناير / كانون الثاني', tn: 'جانفي', ps: 'كانون التاني', es: 'enero' } },
+        { id: 336, de: 'Dezember', art: 'der', cat: 'tag', rule: 'der (m.) — месяцы мужского рода: im Dezember.', tr: { ru: 'декабрь', uk: 'грудень', en: 'December', fr: 'décembre', ar: 'ديسمبر / كانون الأول', tn: 'ديسمبر', ps: 'كانون الأول', es: 'diciembre' } },
+        { id: 337, de: 'Viertel', art: 'das', cat: 'tag', rule: 'das (n.) — дроби: das Viertel (четверть).', tr: { ru: 'четверть', uk: 'чверть', en: 'quarter', fr: 'quart', ar: 'ربع', tn: 'ربع', ps: 'ربع', es: 'cuarto' } },
+        { id: 338, de: 'Kita', art: 'die', cat: 'tag', rule: 'die (f.) — сокращение от die Kindertagesstätte.', tr: { ru: 'детский сад', uk: 'дитячий садок', en: 'daycare / nursery', fr: 'crèche', ar: 'حضانة', tn: 'محضنة / روضة', ps: 'حضانة / روضة', es: 'guardería' } },
+        { id: 339, de: 'Anzeige', art: 'die', cat: 'tag', rule: 'die (f.) — окончание -e (die Anzeige).', tr: { ru: 'объявление', uk: 'оголошення', en: 'advert / ad', fr: 'annonce', ar: 'إعلان', tn: 'إعلان', ps: 'إعلان', es: 'anuncio' } },
+        { id: 340, de: 'Fahrrad', art: 'das', cat: 'tag', rule: 'das (n.) — от das Rad (колесо).', tr: { ru: 'велосипед', uk: 'велосипед', en: 'bicycle', fr: 'vélo', ar: 'دراجة', tn: 'بشكليطة', ps: 'بسكليت', es: 'bicicleta' } },
+        { id: 341, de: 'Kino', art: 'das', cat: 'tag', cognate: true, rule: 'das (n.) — слова на -o: das Kino.', tr: { ru: 'кино / кинотеатр', uk: 'кіно / кінотеатр', en: 'cinema', fr: 'cinéma', ar: 'سينما', tn: 'سينما', ps: 'سينما', es: 'cine' } },
+        { id: 342, de: 'Film', art: 'der', cat: 'tag', cognate: true, rule: 'der (m.) — фильм мужского рода (der Film).', tr: { ru: 'фильм', uk: 'фільм', en: 'film / movie', fr: 'film', ar: 'فيلم', tn: 'فيلم', ps: 'فيلم', es: 'película' } },
+        { id: 343, de: 'Musik', art: 'die', cat: 'tag', cognate: true, rule: 'die (f.) — музыка женского рода (die Musik).', tr: { ru: 'музыка', uk: 'музика', en: 'music', fr: 'musique', ar: 'موسيقى', tn: 'موسيقى', ps: 'موسيقى', es: 'música' } },
+        { id: 344, de: 'Sport', art: 'der', cat: 'tag', cognate: true, rule: 'der (m.) — спорт мужского рода (der Sport).', tr: { ru: 'спорт', uk: 'спорт', en: 'sport', fr: 'sport', ar: 'رياضة', tn: 'سبور / رياضة', ps: 'رياضة', es: 'deporte' } },
+        { id: 345, de: 'Kind', art: 'das', cat: 'tag', rule: 'das (n.) — das Kind, мн. ч. die Kinder.', tr: { ru: 'ребёнок', uk: 'дитина', en: 'child', fr: 'enfant', ar: 'طفل', tn: 'صغير', ps: 'ولد / طفل', es: 'niño' } },
+        { id: 346, de: 'Zeitinformation', art: 'die', cat: 'tag', rule: 'die (f.) — суффикс -ion всегда женского рода.', tr: { ru: 'указание времени', uk: 'вказівка часу', en: 'time expression', fr: 'indication de temps', ar: 'ظرف الزمان', tn: 'وقت', ps: 'تحديد الوقت', es: 'indicación de tiempo' } },
+        { id: 347, de: 'Subjekt', art: 'das', cat: 'tag', rule: 'das (n.) — подлежащее (das Subjekt).', tr: { ru: 'подлежащее', uk: 'підмет', en: 'subject', fr: 'sujet', ar: 'فاعل', tn: 'فاعل', ps: 'فاعل', es: 'sujeto' } },
+        { id: 348, de: 'Verb', art: 'das', cat: 'tag', cognate: true, rule: 'das (n.) — das Verb (глагол).', tr: { ru: 'глагол', uk: 'дієслово', en: 'verb', fr: 'verbe', ar: 'فعل', tn: 'فعل', ps: 'فعل', es: 'verbo' } },
+        { id: 349, de: 'Objekt', art: 'das', cat: 'tag', cognate: true, rule: 'das (n.) — дополнение (das Objekt).', tr: { ru: 'дополнение (объект)', uk: 'додаток (об’єкт)', en: 'object', fr: 'complément (objet)', ar: 'مفعول به', tn: 'مفعول به', ps: 'مفعول به', es: 'objeto / complemento' } },
+        { id: 350, de: 'aufstehen', art: 'phrase', cat: 'tag', rule: 'Отделяемая приставка: ich stehe um 6 Uhr auf.', tr: { ru: 'вставать', uk: 'вставати', en: 'to get up', fr: 'se lever', ar: 'يستيقظ / ينهض', tn: 'يقوم', ps: 'يفيق / يقوم', es: 'levantarse' } },
+        { id: 351, de: 'Zähne putzen', art: 'phrase', cat: 'tag', rule: 'ich putze Zähne (die Zähne — зубы).', tr: { ru: 'чистить зубы', uk: 'чистити зуби', en: 'to brush teeth', fr: 'se brosser les dents', ar: 'ينظّف أسنانه', tn: 'يغسل سنينه', ps: 'يفرشي سنانه', es: 'cepillarse los dientes' } },
+        { id: 352, de: 'duschen', art: 'phrase', cat: 'tag', rule: 'Глагол: ich dusche.', tr: { ru: 'принимать душ', uk: 'приймати душ', en: 'to shower', fr: 'se doucher', ar: 'يستحمّ', tn: 'يدوّش', ps: 'يتحمّم / ياخد دوش', es: 'ducharse' } },
+        { id: 353, de: 'frühstücken', art: 'phrase', cat: 'tag', rule: 'Глагол: ich frühstücke.', tr: { ru: 'завтракать', uk: 'снідати', en: 'to have breakfast', fr: 'prendre le petit-déjeuner', ar: 'يفطر', tn: 'يفطر الصباح', ps: 'يفطر', es: 'desayunar' } },
+        { id: 354, de: 'essen', art: 'phrase', cat: 'tag', rule: 'Глагол (e → i): du isst, er isst.', tr: { ru: 'есть / кушать', uk: 'їсти', en: 'to eat', fr: 'manger', ar: 'يأكل', tn: 'ياكل', ps: 'ياكل', es: 'comer' } },
+        { id: 355, de: 'trinken', art: 'phrase', cat: 'tag', rule: 'Глагол: ich trinke.', tr: { ru: 'пить', uk: 'пити', en: 'to drink', fr: 'boire', ar: 'يشرب', tn: 'يشرب', ps: 'يشرب', es: 'beber' } },
+        { id: 356, de: 'kaufen', art: 'phrase', cat: 'tag', rule: 'Глагол: ich kaufe.', tr: { ru: 'покупать', uk: 'купувати', en: 'to buy', fr: 'acheter', ar: 'يشتري', tn: 'يشري', ps: 'يشتري', es: 'comprar' } },
+        { id: 357, de: 'einkaufen', art: 'phrase', cat: 'tag', rule: 'Отделяемая приставка: ich kaufe ein.', tr: { ru: 'делать покупки (продукты)', uk: 'робити покупки', en: 'to go shopping', fr: 'faire les courses', ar: 'يتسوّق', tn: 'يقضي', ps: 'يتسوّق', es: 'hacer la compra' } },
+        { id: 358, de: 'kochen', art: 'phrase', cat: 'tag', rule: 'Глагол: ich koche.', tr: { ru: 'готовить (еду)', uk: 'готувати (їжу)', en: 'to cook', fr: 'cuisiner', ar: 'يطبخ', tn: 'يطيّب', ps: 'يطبخ', es: 'cocinar' } },
+        { id: 359, de: 'spülen', art: 'phrase', cat: 'tag', rule: 'Глагол: ich spüle (das Geschirr).', tr: { ru: 'мыть посуду', uk: 'мити посуд', en: 'to wash the dishes', fr: 'faire la vaisselle', ar: 'يغسل الصحون', tn: 'يغسل الماعون', ps: 'يجلي', es: 'fregar los platos' } },
+        { id: 360, de: 'schreiben', art: 'phrase', cat: 'tag', rule: 'Глагол: ich schreibe.', tr: { ru: 'писать', uk: 'писати', en: 'to write', fr: 'écrire', ar: 'يكتب', tn: 'يكتب', ps: 'يكتب', es: 'escribir' } },
+        { id: 361, de: 'lernen', art: 'phrase', cat: 'tag', rule: 'Глагол: ich lerne.', tr: { ru: 'учить / учиться', uk: 'вчити / вчитися', en: 'to learn / study', fr: 'apprendre', ar: 'يتعلّم', tn: 'يقرا / يتعلّم', ps: 'يتعلّم', es: 'aprender / estudiar' } },
+        { id: 362, de: 'denken', art: 'phrase', cat: 'tag', rule: 'Глагол: ich denke.', tr: { ru: 'думать', uk: 'думати', en: 'to think', fr: 'penser', ar: 'يفكّر', tn: 'يخمّم', ps: 'يفكّر', es: 'pensar' } },
+        { id: 363, de: 'lachen', art: 'phrase', cat: 'tag', rule: 'Глагол: ich lache.', tr: { ru: 'смеяться', uk: 'сміятися', en: 'to laugh', fr: 'rire', ar: 'يضحك', tn: 'يضحك', ps: 'يضحك', es: 'reír' } },
+        { id: 364, de: 'sehen', art: 'phrase', cat: 'tag', rule: 'Глагол (e → ie): du siehst, er sieht.', tr: { ru: 'видеть / смотреть', uk: 'бачити / дивитися', en: 'to see / watch', fr: 'voir', ar: 'يرى', tn: 'يشوف', ps: 'يشوف', es: 'ver' } },
+        { id: 365, de: 'fernsehen', art: 'phrase', cat: 'tag', rule: 'Отделяемая приставка (e → ie): er sieht fern.', tr: { ru: 'смотреть телевизор', uk: 'дивитися телевізор', en: 'to watch TV', fr: 'regarder la télé', ar: 'يشاهد التلفاز', tn: 'يتفرّج في التلفزة', ps: 'يحضر تلفزيون', es: 'ver la tele' } },
+        { id: 366, de: 'telefonieren', art: 'phrase', cat: 'tag', rule: 'Глагол: ich telefoniere (mit + Dativ).', tr: { ru: 'говорить по телефону', uk: 'розмовляти по телефону', en: 'to talk on the phone', fr: 'téléphoner', ar: 'يتحدّث بالهاتف', tn: 'يتكلّم في التليفون', ps: 'يحكي بالتلفون', es: 'hablar por teléfono' } },
+        { id: 367, de: 'anrufen', art: 'phrase', cat: 'tag', rule: 'Отделяемая приставка: ich rufe dich an.', tr: { ru: 'звонить (кому-то)', uk: 'дзвонити (комусь)', en: 'to call (someone)', fr: 'appeler', ar: 'يتصل بـ', tn: 'يطلب / يكلّم', ps: 'يتّصل', es: 'llamar (por teléfono)' } },
+        { id: 368, de: 'tanzen', art: 'phrase', cat: 'tag', rule: 'Глагол: ich tanze.', tr: { ru: 'танцевать', uk: 'танцювати', en: 'to dance', fr: 'danser', ar: 'يرقص', tn: 'يشطح', ps: 'يرقص', es: 'bailar' } },
+        { id: 369, de: 'singen', art: 'phrase', cat: 'tag', rule: 'Глагол: ich singe.', tr: { ru: 'петь', uk: 'співати', en: 'to sing', fr: 'chanter', ar: 'يغنّي', tn: 'يغنّي', ps: 'يغنّي', es: 'cantar' } },
+        { id: 370, de: 'schwimmen', art: 'phrase', cat: 'tag', rule: 'Глагол: ich schwimme.', tr: { ru: 'плавать', uk: 'плавати', en: 'to swim', fr: 'nager', ar: 'يسبح', tn: 'يعوم', ps: 'يسبح', es: 'nadar' } },
+        { id: 371, de: 'Fahrrad fahren', art: 'phrase', cat: 'tag', rule: 'fahren (a → ä): er fährt Fahrrad.', tr: { ru: 'кататься на велосипеде', uk: 'кататися на велосипеді', en: 'to ride a bike', fr: 'faire du vélo', ar: 'يركب الدراجة', tn: 'يسوق البشكليطة', ps: 'يسوق بسكليت', es: 'montar en bici' } },
+        { id: 372, de: 'Sport machen', art: 'phrase', cat: 'tag', rule: 'machen: ich mache Sport.', tr: { ru: 'заниматься спортом', uk: 'займатися спортом', en: 'to do sport', fr: 'faire du sport', ar: 'يمارس الرياضة', tn: 'يعمل سبور', ps: 'يعمل رياضة', es: 'hacer deporte' } },
+        { id: 373, de: 'spazieren gehen', art: 'phrase', cat: 'tag', rule: 'ich gehe spazieren.', tr: { ru: 'гулять', uk: 'гуляти', en: 'to go for a walk', fr: 'se promener', ar: 'يتمشّى', tn: 'يحوّس', ps: 'يتمشّى', es: 'pasear' } },
+        { id: 374, de: 'Musik hören', art: 'phrase', cat: 'tag', rule: 'hören: ich höre Musik.', tr: { ru: 'слушать музыку', uk: 'слухати музику', en: 'to listen to music', fr: 'écouter de la musique', ar: 'يستمع إلى الموسيقى', tn: 'يسمع موسيقى', ps: 'يسمع موسيقى', es: 'escuchar música' } },
+        { id: 375, de: 'ins Kino gehen', art: 'phrase', cat: 'tag', rule: 'in + das Kino = ins Kino (куда? Akkusativ).', tr: { ru: 'ходить в кино', uk: 'ходити в кіно', en: 'to go to the cinema', fr: 'aller au cinéma', ar: 'يذهب إلى السينما', tn: 'يمشي للسينما', ps: 'يروح عالسينما', es: 'ir al cine' } },
+        { id: 376, de: 'einen Film sehen', art: 'phrase', cat: 'tag', rule: 'der Film → einen Film (Akkusativ).', tr: { ru: 'смотреть фильм', uk: 'дивитися фільм', en: 'to watch a film', fr: 'regarder un film', ar: 'يشاهد فيلمًا', tn: 'يتفرّج في فيلم', ps: 'يحضر فيلم', es: 'ver una película' } },
+        { id: 377, de: 'rauchen', art: 'phrase', cat: 'tag', rule: 'Глагол: ich rauche.', tr: { ru: 'курить', uk: 'курити', en: 'to smoke', fr: 'fumer', ar: 'يدخّن', tn: 'يتكيّف', ps: 'يدخّن', es: 'fumar' } },
+        { id: 378, de: 'früh', art: 'phrase', cat: 'tag', rule: 'Наречие. Gegenteil: spät.', tr: { ru: 'рано', uk: 'рано', en: 'early', fr: 'tôt', ar: 'مبكرًا', tn: 'بكري', ps: 'بكير', es: 'temprano' } },
+        { id: 379, de: 'spät', art: 'phrase', cat: 'tag', rule: 'Наречие. Gegenteil: früh.', tr: { ru: 'поздно', uk: 'пізно', en: 'late', fr: 'tard', ar: 'متأخرًا', tn: 'معطّل / مخر', ps: 'متأخر', es: 'tarde' } },
+        { id: 380, de: 'circa', art: 'phrase', cat: 'tag', rule: 'ca. = примерно (circa 8 Uhr).', tr: { ru: 'примерно / около', uk: 'приблизно / близько', en: 'about / approximately', fr: 'environ', ar: 'حوالي', tn: 'تقريبًا', ps: 'تقريبًا', es: 'aproximadamente' } },
+        { id: 381, de: 'heute', art: 'phrase', cat: 'tag', rule: 'Наречие времени.', tr: { ru: 'сегодня', uk: 'сьогодні', en: 'today', fr: 'aujourd’hui', ar: 'اليوم', tn: 'اليوم', ps: 'اليوم', es: 'hoy' } },
+        { id: 382, de: 'Wann?', art: 'phrase', cat: 'tag', rule: 'Вопрос о времени. Ответ: am / im / um …', tr: { ru: 'Когда?', uk: 'Коли?', en: 'When?', fr: 'Quand ?', ar: 'متى؟', tn: 'وقتاش؟', ps: 'إمتى؟', es: '¿Cuándo?' } },
+        { id: 383, de: 'am Montag', art: 'phrase', cat: 'tag', rule: 'am + дни недели и части суток.', tr: { ru: 'в понедельник', uk: 'у понеділок', en: 'on Monday', fr: 'lundi', ar: 'يوم الإثنين', tn: 'نهار الاثنين', ps: 'يوم الاثنين', es: 'el lunes' } },
+        { id: 384, de: 'am Morgen', art: 'phrase', cat: 'tag', rule: 'am + части суток (но: in der Nacht).', tr: { ru: 'утром', uk: 'вранці', en: 'in the morning', fr: 'le matin', ar: 'في الصباح', tn: 'في الصباح', ps: 'الصبح', es: 'por la mañana' } },
+        { id: 385, de: 'am Nachmittag', art: 'phrase', cat: 'tag', rule: 'am + части суток.', tr: { ru: 'после обеда / днём', uk: 'по обіді / вдень', en: 'in the afternoon', fr: 'l’après-midi', ar: 'بعد الظهر', tn: 'في العشية', ps: 'بعد الظهر', es: 'por la tarde' } },
+        { id: 386, de: 'in der Nacht', art: 'phrase', cat: 'tag', rule: 'Исключение: in der Nacht (die Nacht).', tr: { ru: 'ночью', uk: 'вночі', en: 'at night', fr: 'la nuit', ar: 'في الليل', tn: 'في الليل', ps: 'بالليل', es: 'por la noche' } },
+        { id: 387, de: 'im Januar', art: 'phrase', cat: 'tag', rule: 'im + месяцы (in + dem = im).', tr: { ru: 'в январе', uk: 'у січні', en: 'in January', fr: 'en janvier', ar: 'في يناير', tn: 'في جانفي', ps: 'بكانون التاني', es: 'en enero' } },
+        { id: 388, de: 'um 6 Uhr', art: 'phrase', cat: 'tag', rule: 'um + точное время.', tr: { ru: 'в 6 часов', uk: 'о 6 годині', en: 'at 6 o’clock', fr: 'à 6 heures', ar: 'في الساعة السادسة', tn: 'على الستة', ps: 'عالساعة ستة', es: 'a las 6' } },
+        { id: 389, de: 'von 8 bis 12 Uhr', art: 'phrase', cat: 'tag', rule: 'von … bis … = с … до …', tr: { ru: 'с 8 до 12 часов', uk: 'з 8 до 12 години', en: 'from 8 to 12 o’clock', fr: 'de 8 h à 12 h', ar: 'من الثامنة إلى الثانية عشرة', tn: 'من الثمنية للاثني عشر', ps: 'من تمانة لاتناعش', es: 'de 8 a 12' } },
+        { id: 390, de: 'von Januar bis Dezember', art: 'phrase', cat: 'tag', rule: 'von … bis … = с … по …', tr: { ru: 'с января по декабрь', uk: 'з січня по грудень', en: 'from January to December', fr: 'de janvier à décembre', ar: 'من يناير إلى ديسمبر', tn: 'من جانفي لديسمبر', ps: 'من كانون التاني لكانون الأول', es: 'de enero a diciembre' } },
+        { id: 391, de: 'Wie viel Uhr ist es?', art: 'phrase', cat: 'tag', rule: 'Вопрос о времени. Ответ: Es ist …', tr: { ru: 'Который час?', uk: 'Котра година?', en: 'What time is it?', fr: 'Quelle heure est-il ?', ar: 'كم الساعة؟', tn: 'قدّاش الوقت؟', ps: 'قديش الساعة؟', es: '¿Qué hora es?' } },
+        { id: 392, de: 'Es ist 11 Uhr.', art: 'phrase', cat: 'tag', rule: 'Es ist + число + Uhr.', tr: { ru: 'Сейчас 11 часов.', uk: 'Зараз 11 година.', en: 'It is 11 o’clock.', fr: 'Il est 11 heures.', ar: 'الساعة الحادية عشرة.', tn: 'الوقت الحداش.', ps: 'الساعة حدعش.', es: 'Son las 11.' } },
+        { id: 393, de: 'Es ist fünf nach elf.', art: 'phrase', cat: 'tag', rule: 'nach = после (11:05).', tr: { ru: 'Пять минут двенадцатого (11:05).', uk: 'П’ять хвилин на дванадцяту (11:05).', en: 'It is five past eleven.', fr: 'Il est onze heures cinq.', ar: 'الساعة الحادية عشرة وخمس دقائق.', tn: 'الحداش و درج.', ps: 'حدعش وخمسة.', es: 'Son las once y cinco.' } },
+        { id: 394, de: 'Es ist Viertel nach elf.', art: 'phrase', cat: 'tag', rule: 'Viertel nach = четверть после (11:15).', tr: { ru: 'Четверть двенадцатого (11:15).', uk: 'Чверть на дванадцяту (11:15).', en: 'It is quarter past eleven.', fr: 'Il est onze heures et quart.', ar: 'الساعة الحادية عشرة والربع.', tn: 'الحداش و ربع.', ps: 'حدعش وربع.', es: 'Son las once y cuarto.' } },
+        { id: 395, de: 'Es ist halb zwölf.', art: 'phrase', cat: 'tag', rule: 'Внимание: halb zwölf = 11:30 (половина двенадцатого)!', tr: { ru: 'Половина двенадцатого (11:30).', uk: 'Пів на дванадцяту (11:30).', en: 'It is half past eleven.', fr: 'Il est onze heures et demie.', ar: 'الساعة الحادية عشرة والنصف.', tn: 'الحداش و نص.', ps: 'حدعش ونص.', es: 'Son las once y media.' } },
+        { id: 396, de: 'Es ist Viertel vor zwölf.', art: 'phrase', cat: 'tag', rule: 'Viertel vor = без четверти (11:45).', tr: { ru: 'Без четверти двенадцать (11:45).', uk: 'За чверть дванадцята (11:45).', en: 'It is quarter to twelve.', fr: 'Il est midi moins le quart.', ar: 'الساعة الثانية عشرة إلا ربعًا.', tn: 'الاثني عشر غير ربع.', ps: 'اتناعش إلا ربع.', es: 'Son las doce menos cuarto.' } },
+        { id: 397, de: 'Es ist fünf vor elf.', art: 'phrase', cat: 'tag', rule: 'vor = до (10:55).', tr: { ru: 'Без пяти одиннадцать (10:55).', uk: 'За п’ять одинадцята (10:55).', en: 'It is five to eleven.', fr: 'Il est onze heures moins cinq.', ar: 'الساعة الحادية عشرة إلا خمس دقائق.', tn: 'الحداش غير درج.', ps: 'حدعش إلا خمسة.', es: 'Son las once menos cinco.' } },
+        { id: 398, de: 'Vera steht um 6 Uhr auf.', art: 'phrase', cat: 'tag', rule: 'Отделяемая приставка auf уходит в конец.', tr: { ru: 'Вера встаёт в 6 часов.', uk: 'Віра встає о 6 годині.', en: 'Vera gets up at 6 o’clock.', fr: 'Vera se lève à 6 heures.', ar: 'تستيقظ فيرا في الساعة السادسة.', tn: 'فيرا تقوم على الستة.', ps: 'فيرا بتفيق عالستة.', es: 'Vera se levanta a las 6.' } },
+        { id: 399, de: 'Um 6 Uhr steht Vera auf.', art: 'phrase', cat: 'tag', rule: 'Время на 1-м месте → глагол на 2-м, потом подлежащее.', tr: { ru: 'В 6 часов Вера встаёт.', uk: 'О 6 годині Віра встає.', en: 'At 6 o’clock Vera gets up.', fr: 'À 6 heures, Vera se lève.', ar: 'في الساعة السادسة تستيقظ فيرا.', tn: 'على الستة فيرا تقوم.', ps: 'عالستة بتفيق فيرا.', es: 'A las 6 se levanta Vera.' } },
+        { id: 400, de: 'Vera bringt um Viertel nach 7 die Kinder in die Kita.', art: 'phrase', cat: 'tag', rule: 'Порядок: подлежащее – глагол – время – объект – место.', tr: { ru: 'Вера в четверть восьмого отводит детей в детсад.', uk: 'Віра о чверть на восьму відводить дітей у садок.', en: 'At quarter past 7 Vera takes the children to daycare.', fr: 'À 7 h 15, Vera emmène les enfants à la crèche.', ar: 'تأخذ فيرا الأطفال إلى الحضانة في السابعة والربع.', tn: 'فيرا تهز الصغار للمحضنة على السبعة و ربع.', ps: 'فيرا بتوخد الولاد عالحضانة الساعة سبعة وربع.', es: 'Vera lleva a los niños a la guardería a las 7 y cuarto.' } },
+        { id: 401, de: 'Du kochst am Nachmittag.', art: 'phrase', cat: 'tag', rule: 'Подлежащее (du) – глагол (kochst) – время.', tr: { ru: 'Ты готовишь после обеда.', uk: 'Ти готуєш по обіді.', en: 'You cook in the afternoon.', fr: 'Tu cuisines l’après-midi.', ar: 'أنت تطبخ بعد الظهر.', tn: 'إنت تطيّب في العشية.', ps: 'إنت بتطبخ بعد الظهر.', es: 'Cocinas por la tarde.' } },
+        { id: 402, de: 'Am Nachmittag kochst du.', art: 'phrase', cat: 'tag', rule: 'Время на 1-м месте → глагол на 2-м, подлежащее после.', tr: { ru: 'После обеда ты готовишь.', uk: 'По обіді ти готуєш.', en: 'In the afternoon you cook.', fr: 'L’après-midi, tu cuisines.', ar: 'بعد الظهر تطبخ أنت.', tn: 'في العشية تطيّب إنت.', ps: 'بعد الظهر بتطبخ إنت.', es: 'Por la tarde cocinas tú.' } },
+        { id: 403, de: 'Ich esse eine Banane.', art: 'phrase', cat: 'tag', rule: 'Объект в Akkusativ: die Banane → eine Banane.', tr: { ru: 'Я ем банан.', uk: 'Я їм банан.', en: 'I eat a banana.', fr: 'Je mange une banane.', ar: 'آكل موزة.', tn: 'ناكل بنانة.', ps: 'باكل موزة.', es: 'Como un plátano.' } },
+
         // --- 6. WOHNUNG (109) ---
         { id: 206, de: 'Wohnung', art: 'die', cat: 'wohnung', rule: 'die (f.) — суффикс -ung всегда женского рода.', tr: { ru: 'квартира', uk: 'квартира', en: 'flat / apartment', fr: 'appartement', ar: 'شقة', tn: 'دار / أبارتمان', ps: 'شقة / بيت', es: 'piso / apartamento' } },
         { id: 207, de: 'Traumwohnung', art: 'die', cat: 'wohnung', rule: 'die (f.) — от die Wohnung (-ung).', tr: { ru: 'квартира мечты', uk: 'квартира мрії', en: 'dream flat', fr: 'appartement de rêve', ar: 'شقة الأحلام', tn: 'دار الأحلام', ps: 'شقة الأحلام', es: 'piso de ensueño' } },
@@ -1056,7 +1143,8 @@
       // === LESSONS (Lektionen): word ids per lesson ===
       const LESSON_IDS = {
         // 206-326 + words from the same lesson that were already in the list
-        4: [...Array.from({ length: 121 }, (_, i) => 206 + i), 1, 19, 30, 32, 37, 171, 179]
+        4: [...Array.from({ length: 121 }, (_, i) => 206 + i), 1, 19, 30, 32, 37, 171, 179],
+        5: [...Array.from({ length: 77 }, (_, i) => 327 + i), 83, 26]
       };
       const LESSON_BY_ID = {};
       Object.keys(LESSON_IDS).forEach(l => LESSON_IDS[l].forEach(id => { LESSON_BY_ID[id] = Number(l); }));
@@ -1153,7 +1241,7 @@
       };
       Object.keys(ADD_TEXT).forEach(l => { if (UI_TEXT[l]) Object.assign(UI_TEXT[l], ADD_TEXT[l]); });
 
-      const ALL_CATS = ['klassenzimmer', 'gemuese', 'obst', 'lebensmittel', 'wohnung', 'alltag'];
+      const ALL_CATS = ['klassenzimmer', 'gemuese', 'obst', 'lebensmittel', 'wohnung', 'tag', 'alltag'];
       let NOUN_WORDS = WORDS.filter(w => w.art !== 'phrase');
 
       // === SHARED GROUP WORDS (Google Sheet) ===
