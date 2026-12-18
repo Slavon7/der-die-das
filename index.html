@@ -582,6 +582,7 @@
             lebensmittel: '🛒 Еда и холодильник',
             wohnung: '🏠 Квартира и дом',
             tag: '⏰ Мой день и время',
+            fragen: '❓ Вопросы',
             alltag: '💬 Быт и фразы'
           }
         },
@@ -606,6 +607,7 @@
             lebensmittel: '🛒 Їжа та холодильник',
             wohnung: '🏠 Квартира і дім',
             tag: '⏰ Мій день і час',
+            fragen: '❓ Питання',
             alltag: '💬 Побут і фрази'
           }
         },
@@ -630,6 +632,7 @@
             lebensmittel: '🛒 Food & Fridge',
             wohnung: '🏠 Home & Flat',
             tag: '⏰ My day & time',
+            fragen: '❓ Questions',
             alltag: '💬 Everyday & Phrases'
           }
         },
@@ -654,6 +657,7 @@
             lebensmittel: '🛒 Nourriture & Frigo',
             wohnung: '🏠 Logement',
             tag: '⏰ Ma journée & l’heure',
+            fragen: '❓ Questions',
             alltag: '💬 Quotidien & Phrases'
           }
         },
@@ -678,6 +682,7 @@
             lebensmittel: '🛒 Comida y nevera',
             wohnung: '🏠 Casa y piso',
             tag: '⏰ Mi día y la hora',
+            fragen: '❓ Preguntas',
             alltag: '💬 Día a día y frases'
           }
         },
@@ -702,6 +707,7 @@
             lebensmittel: '🛒 الطعام والثلاجة',
             wohnung: '🏠 السكن والبيت',
             tag: '⏰ يومي والوقت',
+            fragen: '❓ الأسئلة',
             alltag: '💬 الحياة اليومية'
           }
         },
@@ -726,6 +732,7 @@
             lebensmittel: '🛒 الماكلة والفريجيدار',
             wohnung: '🏠 الدار',
             tag: '⏰ نهاري والوقت',
+            fragen: '❓ الأسئلة',
             alltag: '💬 كلام يومي'
           }
         },
@@ -750,6 +757,7 @@
             lebensmittel: '🛒 الأكل والثلاجة',
             wohnung: '🏠 البيت والشقة',
             tag: '⏰ يومي والوقت',
+            fragen: '❓ الأسئلة',
             alltag: '💬 حكي يومي'
           }
         }
@@ -1098,7 +1106,7 @@
         { id: 379, de: 'spät', art: 'phrase', cat: 'tag', rule: 'Наречие. Gegenteil: früh.', tr: { ru: 'поздно', uk: 'пізно', en: 'late', fr: 'tard', ar: 'متأخرًا', tn: 'معطّل / مخر', ps: 'متأخر', es: 'tarde' } },
         { id: 380, de: 'circa', art: 'phrase', cat: 'tag', rule: 'ca. = примерно (circa 8 Uhr).', tr: { ru: 'примерно / около', uk: 'приблизно / близько', en: 'about / approximately', fr: 'environ', ar: 'حوالي', tn: 'تقريبًا', ps: 'تقريبًا', es: 'aproximadamente' } },
         { id: 381, de: 'heute', art: 'phrase', cat: 'tag', rule: 'Наречие времени.', tr: { ru: 'сегодня', uk: 'сьогодні', en: 'today', fr: 'aujourd’hui', ar: 'اليوم', tn: 'اليوم', ps: 'اليوم', es: 'hoy' } },
-        { id: 382, de: 'Wann?', art: 'phrase', cat: 'tag', rule: 'Вопрос о времени. Ответ: am / im / um …', tr: { ru: 'Когда?', uk: 'Коли?', en: 'When?', fr: 'Quand ?', ar: 'متى؟', tn: 'وقتاش؟', ps: 'إمتى؟', es: '¿Cuándo?' } },
+        { id: 382, de: 'Wann?', art: 'phrase', cat: 'fragen', rule: 'Вопрос о времени. Ответ: am / im / um …', tr: { ru: 'Когда?', uk: 'Коли?', en: 'When?', fr: 'Quand ?', ar: 'متى؟', tn: 'وقتاش؟', ps: 'إمتى؟', es: '¿Cuándo?' } },
         { id: 383, de: 'am Montag', art: 'phrase', cat: 'tag', rule: 'am + дни недели и части суток.', tr: { ru: 'в понедельник', uk: 'у понеділок', en: 'on Monday', fr: 'lundi', ar: 'يوم الإثنين', tn: 'نهار الاثنين', ps: 'يوم الاثنين', es: 'el lunes' } },
         { id: 384, de: 'am Morgen', art: 'phrase', cat: 'tag', rule: 'am + части суток (но: in der Nacht).', tr: { ru: 'утром', uk: 'вранці', en: 'in the morning', fr: 'le matin', ar: 'في الصباح', tn: 'في الصباح', ps: 'الصبح', es: 'por la mañana' } },
         { id: 385, de: 'am Nachmittag', art: 'phrase', cat: 'tag', rule: 'am + части суток.', tr: { ru: 'после обеда / днём', uk: 'по обіді / вдень', en: 'in the afternoon', fr: 'l’après-midi', ar: 'بعد الظهر', tn: 'في العشية', ps: 'بعد الظهر', es: 'por la tarde' } },
@@ -1120,6 +1128,37 @@
         { id: 401, de: 'Du kochst am Nachmittag.', art: 'phrase', cat: 'tag', rule: 'Подлежащее (du) – глагол (kochst) – время.', tr: { ru: 'Ты готовишь после обеда.', uk: 'Ти готуєш по обіді.', en: 'You cook in the afternoon.', fr: 'Tu cuisines l’après-midi.', ar: 'أنت تطبخ بعد الظهر.', tn: 'إنت تطيّب في العشية.', ps: 'إنت بتطبخ بعد الظهر.', es: 'Cocinas por la tarde.' } },
         { id: 402, de: 'Am Nachmittag kochst du.', art: 'phrase', cat: 'tag', rule: 'Время на 1-м месте → глагол на 2-м, подлежащее после.', tr: { ru: 'После обеда ты готовишь.', uk: 'По обіді ти готуєш.', en: 'In the afternoon you cook.', fr: 'L’après-midi, tu cuisines.', ar: 'بعد الظهر تطبخ أنت.', tn: 'في العشية تطيّب إنت.', ps: 'بعد الظهر بتطبخ إنت.', es: 'Por la tarde cocinas tú.' } },
         { id: 403, de: 'Ich esse eine Banane.', art: 'phrase', cat: 'tag', rule: 'Объект в Akkusativ: die Banane → eine Banane.', tr: { ru: 'Я ем банан.', uk: 'Я їм банан.', en: 'I eat a banana.', fr: 'Je mange une banane.', ar: 'آكل موزة.', tn: 'ناكل بنانة.', ps: 'باكل موزة.', es: 'Como un plátano.' } },
+
+        // --- 9. FRAGEN (29) ---
+        { id: 404, de: 'wer', art: 'phrase', cat: 'fragen', rule: 'W-слово (кто?) → W + глагол + подлежащее: Wer ist das?', tr: { ru: 'кто', uk: 'хто', en: 'who', fr: 'qui', ar: 'من', tn: 'شكون', ps: 'مين', es: 'quién' } },
+        { id: 405, de: 'was', art: 'phrase', cat: 'fragen', rule: 'W-слово (что?): Was machst du?', tr: { ru: 'что', uk: 'що', en: 'what', fr: 'que / quoi', ar: 'ماذا', tn: 'شنوّة', ps: 'شو', es: 'qué' } },
+        { id: 406, de: 'wo', art: 'phrase', cat: 'fragen', rule: 'W-слово (где?): Wo wohnst du?', tr: { ru: 'где', uk: 'де', en: 'where', fr: 'où', ar: 'أين', tn: 'وين', ps: 'وين', es: 'dónde' } },
+        { id: 407, de: 'woher', art: 'phrase', cat: 'fragen', rule: 'W-слово (откуда?): Woher kommst du?', tr: { ru: 'откуда', uk: 'звідки', en: 'where from', fr: 'd’où', ar: 'من أين', tn: 'منين', ps: 'من وين', es: 'de dónde' } },
+        { id: 408, de: 'wohin', art: 'phrase', cat: 'fragen', rule: 'W-слово (куда?): Wohin gehst du?', tr: { ru: 'куда', uk: 'куди', en: 'where to', fr: 'où (direction)', ar: 'إلى أين', tn: 'لوين', ps: 'لوين', es: 'adónde' } },
+        { id: 409, de: 'wie', art: 'phrase', cat: 'fragen', rule: 'W-слово (как?): Wie heißt du?', tr: { ru: 'как', uk: 'як', en: 'how', fr: 'comment', ar: 'كيف', tn: 'كيفاش', ps: 'كيف', es: 'cómo' } },
+        { id: 410, de: 'wie viel', art: 'phrase', cat: 'fragen', rule: 'Сколько (неисчисляемое): Wie viel kostet das?', tr: { ru: 'сколько (денег, воды)', uk: 'скільки (грошей, води)', en: 'how much', fr: 'combien', ar: 'كم (غير معدود)', tn: 'قدّاش', ps: 'قديش', es: 'cuánto' } },
+        { id: 411, de: 'wie viele', art: 'phrase', cat: 'fragen', rule: 'Сколько (штук, мн. ч.): Wie viele Zimmer hat die Wohnung?', tr: { ru: 'сколько (штук)', uk: 'скільки (штук)', en: 'how many', fr: 'combien de', ar: 'كم (معدود)', tn: 'قدّاش من', ps: 'كم واحد', es: 'cuántos' } },
+        { id: 412, de: 'wie alt', art: 'phrase', cat: 'fragen', rule: 'Возраст: Wie alt bist du?', tr: { ru: 'сколько лет', uk: 'скільки років', en: 'how old', fr: 'quel âge', ar: 'كم العمر', tn: 'قدّاش عمرك', ps: 'قديش عمرك', es: 'qué edad' } },
+        { id: 413, de: 'wie lange', art: 'phrase', cat: 'fragen', rule: 'Как долго: Wie lange lernst du Deutsch?', tr: { ru: 'как долго', uk: 'як довго', en: 'how long', fr: 'combien de temps', ar: 'كم من الوقت', tn: 'قدّاش من وقت', ps: 'قديش وقت', es: 'cuánto tiempo' } },
+        { id: 414, de: 'wie oft', art: 'phrase', cat: 'fragen', rule: 'Как часто: Wie oft machst du Sport?', tr: { ru: 'как часто', uk: 'як часто', en: 'how often', fr: 'combien de fois', ar: 'كم مرة', tn: 'قدّاش من مرّة', ps: 'كل قديش', es: 'con qué frecuencia' } },
+        { id: 415, de: 'um wie viel Uhr', art: 'phrase', cat: 'fragen', rule: 'Во сколько (время): Um wie viel Uhr stehst du auf?', tr: { ru: 'во сколько', uk: 'о котрій', en: 'at what time', fr: 'à quelle heure', ar: 'في أي ساعة', tn: 'على قدّاش', ps: 'عأي ساعة', es: 'a qué hora' } },
+        { id: 416, de: 'warum', art: 'phrase', cat: 'fragen', rule: 'W-слово (почему?): Warum lernst du Deutsch?', tr: { ru: 'почему', uk: 'чому', en: 'why', fr: 'pourquoi', ar: 'لماذا', tn: 'علاش', ps: 'ليش', es: 'por qué' } },
+        { id: 417, de: 'welcher / welche / welches', art: 'phrase', cat: 'fragen', rule: 'Какой из: der → welcher, die → welche, das → welches. Welches Zimmer ist das?', tr: { ru: 'какой / какая / какое (из)', uk: 'який / яка / яке (з)', en: 'which', fr: 'quel / quelle', ar: 'أيّ', tn: 'أنا / أناهي', ps: 'أيّا', es: 'cuál' } },
+        { id: 418, de: 'was für ein', art: 'phrase', cat: 'fragen', rule: 'Что за (какого типа): Was für eine Wohnung suchst du?', tr: { ru: 'что за / какой (вид)', uk: 'що за / який (вид)', en: 'what kind of', fr: 'quel genre de', ar: 'أيّ نوع من', tn: 'شنوّة نوع', ps: 'شو نوع', es: 'qué tipo de' } },
+        { id: 419, de: 'wen', art: 'phrase', cat: 'fragen', rule: 'Кого? (Akkusativ): Wen besuchst du?', tr: { ru: 'кого', uk: 'кого', en: 'whom', fr: 'qui (COD)', ar: 'من (مفعول)', tn: 'شكون (مفعول)', ps: 'مين (مفعول)', es: 'a quién' } },
+        { id: 420, de: 'wem', art: 'phrase', cat: 'fragen', rule: 'Кому? (Dativ): Wem gefällt die Wohnung?', tr: { ru: 'кому', uk: 'кому', en: 'to whom', fr: 'à qui', ar: 'لمن', tn: 'لشكون', ps: 'لمين', es: 'a quién (dativo)' } },
+        { id: 421, de: 'Wer ist das?', art: 'phrase', cat: 'fragen', rule: 'W-вопрос: W-слово – глагол – остальное.', tr: { ru: 'Кто это?', uk: 'Хто це?', en: 'Who is that?', fr: 'Qui est-ce ?', ar: 'من هذا؟', tn: 'شكون هذا؟', ps: 'مين هاد؟', es: '¿Quién es?' } },
+        { id: 422, de: 'Was machst du am Abend?', art: 'phrase', cat: 'fragen', rule: 'W-вопрос: глагол на 2-м месте (machst).', tr: { ru: 'Что ты делаешь вечером?', uk: 'Що ти робиш увечері?', en: 'What do you do in the evening?', fr: 'Que fais-tu le soir ?', ar: 'ماذا تفعل في المساء؟', tn: 'شنوّة تعمل في العشية؟', ps: 'شو بتعمل بالمسا؟', es: '¿Qué haces por la tarde?' } },
+        { id: 423, de: 'Wo wohnst du?', art: 'phrase', cat: 'fragen', rule: 'W-вопрос: Wo + глагол + du.', tr: { ru: 'Где ты живёшь?', uk: 'Де ти живеш?', en: 'Where do you live?', fr: 'Où habites-tu ?', ar: 'أين تسكن؟', tn: 'وين تسكن؟', ps: 'وين ساكن؟', es: '¿Dónde vives?' } },
+        { id: 424, de: 'Woher kommst du?', art: 'phrase', cat: 'fragen', rule: 'W-вопрос. Ответ: Ich komme aus …', tr: { ru: 'Откуда ты?', uk: 'Звідки ти?', en: 'Where are you from?', fr: 'D’où viens-tu ?', ar: 'من أين أنت؟', tn: 'منين إنت؟', ps: 'من وين إنت؟', es: '¿De dónde eres?' } },
+        { id: 425, de: 'Wie heißt du?', art: 'phrase', cat: 'fragen', rule: 'W-вопрос. Вежливо: Wie heißen Sie?', tr: { ru: 'Как тебя зовут?', uk: 'Як тебе звати?', en: 'What is your name?', fr: 'Comment t’appelles-tu ?', ar: 'ما اسمك؟', tn: 'شنوّة اسمك؟', ps: 'شو اسمك؟', es: '¿Cómo te llamas?' } },
+        { id: 426, de: 'Wie alt bist du?', art: 'phrase', cat: 'fragen', rule: 'W-вопрос. Ответ: Ich bin … Jahre alt.', tr: { ru: 'Сколько тебе лет?', uk: 'Скільки тобі років?', en: 'How old are you?', fr: 'Quel âge as-tu ?', ar: 'كم عمرك؟', tn: 'قدّاش عمرك؟', ps: 'قديش عمرك؟', es: '¿Cuántos años tienes?' } },
+        { id: 427, de: 'Um wie viel Uhr stehst du auf?', art: 'phrase', cat: 'fragen', rule: 'W-вопрос: глагол stehst на 2-м месте, auf в конце.', tr: { ru: 'Во сколько ты встаёшь?', uk: 'О котрій ти встаєш?', en: 'What time do you get up?', fr: 'À quelle heure te lèves-tu ?', ar: 'في أي ساعة تستيقظ؟', tn: 'على قدّاش تقوم؟', ps: 'عأي ساعة بتفيق؟', es: '¿A qué hora te levantas?' } },
+        { id: 428, de: 'Hast du Kinder?', art: 'phrase', cat: 'fragen', rule: 'Ja/Nein-вопрос: глагол на 1-м месте, без W-слова.', tr: { ru: 'У тебя есть дети?', uk: 'У тебе є діти?', en: 'Do you have children?', fr: 'As-tu des enfants ?', ar: 'هل لديك أطفال؟', tn: 'عندك صغار؟', ps: 'عندك ولاد؟', es: '¿Tienes hijos?' } },
+        { id: 429, de: 'Wohnst du in Berlin?', art: 'phrase', cat: 'fragen', rule: 'Ja/Nein-вопрос: Du wohnst … → Wohnst du …?', tr: { ru: 'Ты живёшь в Берлине?', uk: 'Ти живеш у Берліні?', en: 'Do you live in Berlin?', fr: 'Tu habites à Berlin ?', ar: 'هل تسكن في برلين؟', tn: 'تسكن في برلين؟', ps: 'ساكن ببرلين؟', es: '¿Vives en Berlín?' } },
+        { id: 430, de: 'Sprichst du Deutsch?', art: 'phrase', cat: 'fragen', rule: 'Ja/Nein-вопрос: глагол на 1-м месте.', tr: { ru: 'Ты говоришь по-немецки?', uk: 'Ти говориш німецькою?', en: 'Do you speak German?', fr: 'Parles-tu allemand ?', ar: 'هل تتكلم الألمانية؟', tn: 'تحكي ألماني؟', ps: 'بتحكي ألماني؟', es: '¿Hablas alemán?' } },
+        { id: 431, de: 'Ist die Wohnung groß?', art: 'phrase', cat: 'fragen', rule: 'Ja/Nein-вопрос: Die Wohnung ist groß → Ist die Wohnung groß?', tr: { ru: 'Квартира большая?', uk: 'Квартира велика?', en: 'Is the flat big?', fr: 'L’appartement est grand ?', ar: 'هل الشقة كبيرة؟', tn: 'الدار كبيرة؟', ps: 'الشقة كبيرة؟', es: '¿El piso es grande?' } },
+        { id: 432, de: 'Hast du heute Zeit?', art: 'phrase', cat: 'fragen', rule: 'Ja/Nein-вопрос: глагол – подлежащее – время – объект.', tr: { ru: 'У тебя сегодня есть время?', uk: 'У тебе сьогодні є час?', en: 'Do you have time today?', fr: 'As-tu du temps aujourd’hui ?', ar: 'هل لديك وقت اليوم؟', tn: 'عندك وقت اليوم؟', ps: 'عندك وقت اليوم؟', es: '¿Tienes tiempo hoy?' } },
 
         // --- 6. WOHNUNG (109) ---
         { id: 206, de: 'Wohnung', art: 'die', cat: 'wohnung', rule: 'die (f.) — суффикс -ung всегда женского рода.', tr: { ru: 'квартира', uk: 'квартира', en: 'flat / apartment', fr: 'appartement', ar: 'شقة', tn: 'دار / أبارتمان', ps: 'شقة / بيت', es: 'piso / apartamento' } },
@@ -1278,7 +1317,7 @@
       };
       Object.keys(ADD_TEXT).forEach(l => { if (UI_TEXT[l]) Object.assign(UI_TEXT[l], ADD_TEXT[l]); });
 
-      const ALL_CATS = ['klassenzimmer', 'gemuese', 'obst', 'lebensmittel', 'wohnung', 'tag', 'alltag'];
+      const ALL_CATS = ['klassenzimmer', 'gemuese', 'obst', 'lebensmittel', 'wohnung', 'tag', 'fragen', 'alltag'];
       let NOUN_WORDS = WORDS.filter(w => w.art !== 'phrase');
 
       // === SHARED GROUP WORDS (Google Sheet) ===
@@ -1575,7 +1614,7 @@
         const t = UI_TEXT[state.lang];
         const buildChips = (isNounOnly) => {
           const catsToUse = ALL_CATS.filter(c =>
-            !(isNounOnly && c === 'alltag') && WORDS.some(w => w.cat === c && inLesson(w)));
+            WORDS.some(w => w.cat === c && inLesson(w) && (!isNounOnly || w.art !== 'phrase')));
           const allBtn = `<button data-action="set-subcat" data-cat="all" class="subcat-btn px-3 py-1.5 rounded-xl text-xs font-black shrink-0 cursor-pointer ${subCat === 'all' ? 'bg-[#FCF7EC] text-[#18223A]' : 'bg-[#1F2B4B] border border-[#35487A] text-slate-300'}">${t.allShort}</button>`;
           const catBtns = catsToUse.map(c => `
             <button data-action="set-subcat" data-cat="${c}" class="subcat-btn px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer ${subCat === c ? 'bg-[#FCF7EC] text-[#18223A]' : 'bg-[#1F2B4B] border border-[#35487A] text-slate-300'}">${t.cats[c]}</button>
