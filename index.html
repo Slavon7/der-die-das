@@ -443,7 +443,8 @@
     <section id="view-clock" class="mode-view hidden flex-1 flex flex-col justify-between max-w-md w-full mx-auto">
       <div class="flex items-center justify-between gap-2 mb-2" dir="ltr">
         <div class="flex gap-1.5">
-          <button data-action="clock-level" data-level="easy" class="clock-lvl px-3 py-1.5 rounded-xl text-xs font-black shrink-0 cursor-pointer">:00 :15 :30 :45</button>
+          <button data-action="clock-level" data-level="easy" class="clock-lvl px-3 py-1.5 rounded-xl text-xs font-black shrink-0 cursor-pointer">:15 :30 :45</button>
+          <button data-action="clock-level" data-level="five" class="clock-lvl px-3 py-1.5 rounded-xl text-xs font-black shrink-0 cursor-pointer">:05 :10 …</button>
           <button data-action="clock-level" data-level="all" class="clock-lvl px-3 py-1.5 rounded-xl text-xs font-black shrink-0 cursor-pointer">:01 … :59</button>
         </div>
         <div class="px-3 py-1.5 rounded-2xl bg-[#1F2B4B] border-2 border-[#35487A] text-xs font-black text-amber-300 shrink-0">
@@ -1403,7 +1404,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed.lang && UI_TEXT[parsed.lang]) state.lang = parsed.lang;
-            if (parsed.clockLevel === 'all') state.clockLevel = 'all';
+            if (['five', 'all'].includes(parsed.clockLevel)) state.clockLevel = parsed.clockLevel;
             if (Number.isInteger(parsed.lesson)) state.lesson = parsed.lesson;
             if (parsed.weights && typeof parsed.weights === 'object') state.weights = parsed.weights;
           }
@@ -2112,19 +2113,32 @@
         return NUM_DE[x === 0 ? 12 : x];
       }
 
-      // Everyday German: Viertel nach, halb, Viertel vor, fünf vor halb ...
-      function clockInformal(h, m) {
+      // Everyday German, all correct ways to say it. The first one is the
+      // textbook form: counted from "halb" (zehn vor halb, fünf nach halb) and "kurz".
+      function clockAnswers(h, m) {
         const cur = hour12(h);
         const next = hour12(h + 1);
         const min = x => (x === 1 ? 'eine Minute' : numDe(x));
-        if (m === 0) return (cur === 'eins' ? 'ein' : cur) + ' Uhr';
-        if (m === 15) return 'Viertel nach ' + cur;
-        if (m === 30) return 'halb ' + next;
-        if (m === 45) return 'Viertel vor ' + next;
-        if (m <= 20) return min(m) + ' nach ' + cur;
-        if (m < 30) return min(30 - m) + ' vor halb ' + next;
-        if (m < 40) return min(m - 30) + ' nach halb ' + next;
-        return min(60 - m) + ' vor ' + next;
+        const list = [];
+        if (m === 0) list.push((cur === 'eins' ? 'ein' : cur) + ' Uhr');
+        else if (m === 15) list.push('Viertel nach ' + cur);
+        else if (m === 30) list.push('halb ' + next);
+        else if (m === 45) list.push('Viertel vor ' + next);
+        else if (m < 20) list.push(min(m) + ' nach ' + cur);
+        else if (m === 20) list.push('zehn vor halb ' + next, 'zwanzig nach ' + cur);
+        else if (m < 30) list.push(min(30 - m) + ' vor halb ' + next);
+        else if (m < 40) list.push(min(m - 30) + ' nach halb ' + next);
+        else if (m === 40) list.push('zehn nach halb ' + next, 'zwanzig vor ' + next);
+        else list.push(min(60 - m) + ' vor ' + next);
+        if (m >= 1 && m <= 3) list.unshift('kurz nach ' + cur);
+        if (m >= 27 && m <= 29) list.unshift('kurz vor halb ' + next);
+        if (m >= 31 && m <= 33) list.unshift('kurz nach halb ' + next);
+        if (m >= 57) list.unshift('kurz vor ' + next);
+        return list;
+      }
+
+      function clockInformal(h, m) {
+        return clockAnswers(h, m)[0];
       }
 
       // Official (radio, train station): vierzehn Uhr fünfundvierzig
@@ -2133,6 +2147,7 @@
       }
 
       let clockTime = null;
+      let clockShown = '';
       let clockAnswered = false;
       let clockStreakCount = 0;
 
@@ -2173,7 +2188,9 @@
         const h = Math.floor(Math.random() * 24);
         const m = state.clockLevel === 'easy'
           ? [0, 15, 30, 45][Math.floor(Math.random() * 4)]
-          : Math.floor(Math.random() * 60);
+          : state.clockLevel === 'five'
+            ? Math.floor(Math.random() * 12) * 5
+            : Math.floor(Math.random() * 60);
         clockTime = { h, m };
 
         document.getElementById('clockHour').setAttribute('transform', `rotate(${((h % 12) + m / 60) * 30} 100 100)`);
@@ -2181,13 +2198,18 @@
         document.getElementById('clockDigital').textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
 
         // Wrong answers: typical traps (halb + wrong hour, nach/vor mixed up)
-        const correct = clockInformal(h, m);
+        // Show one of the correct forms (kurz nach zwölf / zwei nach zwölf)
+        const answers = clockAnswers(h, m);
+        const correct = answers[Math.floor(Math.random() * answers.length)];
+        clockShown = correct;
+        const step = state.clockLevel === 'all' ? 1 : 5;
         const traps = [
           clockInformal(h - 1, m), clockInformal(h + 1, m),
           clockInformal(h, (60 - m) % 60), clockInformal(h, (m + 30) % 60),
-          clockInformal(h, (m + 15) % 60), clockInformal(h, (m + 45) % 60)
+          clockInformal(h, (m + 15) % 60), clockInformal(h, (m + 45) % 60),
+          clockInformal(h, (m + step) % 60), clockInformal(h, (m + 60 - step) % 60)
         ];
-        const wrong = [...new Set(shuffleArray(traps))].filter(x => x !== correct).slice(0, 3);
+        const wrong = [...new Set(shuffleArray(traps))].filter(x => !answers.includes(x)).slice(0, 3);
         const options = shuffleArray([correct, ...wrong]);
 
         document.getElementById('clockOptions').innerHTML = options.map(o => `
@@ -2203,8 +2225,9 @@
       function answerClock(val) {
         if (clockAnswered || !clockTime) return;
         clockAnswered = true;
-        const correct = clockInformal(clockTime.h, clockTime.m);
+        const correct = clockShown;
         const ok = val === correct;
+        const others = clockAnswers(clockTime.h, clockTime.m).filter(x => x !== correct);
         clockStreakCount = ok ? clockStreakCount + 1 : 0;
         document.getElementById('clockStreak').textContent = clockStreakCount;
 
@@ -2219,7 +2242,7 @@
         document.getElementById('clockBox').className = `relative sketch-card ${color} p-5 sm:p-6 flex flex-col items-center justify-center text-center my-auto transition-colors`;
         const fb = document.getElementById('clockFeedback');
         fb.className = `w-full bg-[#FCF7EC] text-[#18223A] border-[3px] ${color} rounded-2xl px-3.5 py-2 text-xs font-bold text-center leading-snug shadow-md animate-pop`;
-        fb.innerHTML = `${ok ? '✅' : '❌'} <b>Es ist ${esc(correct)}.</b><br><span class="text-slate-500">offiziell: Es ist ${esc(clockOfficial(clockTime.h, clockTime.m))}.</span>`;
+        fb.innerHTML = `${ok ? '✅' : '❌'} <b>Es ist ${esc(correct)}.</b><br>${others.length ? `<span class="text-slate-600">= ${others.map(esc).join(' = ')}</span><br>` : ''}<span class="text-slate-500">offiziell: Es ist ${esc(clockOfficial(clockTime.h, clockTime.m))}.</span>`;
         document.getElementById('clockNextBtn').classList.remove('hidden');
         document.getElementById('clockSpeakBtn').classList.remove('hidden');
         speak('Es ist ' + correct + '.');
@@ -2375,10 +2398,10 @@
           nextClock();
         }
         else if (action === 'speak-clock' && clockTime && clockAnswered) {
-          speak('Es ist ' + clockInformal(clockTime.h, clockTime.m) + '.');
+          speak('Es ist ' + clockShown + '.');
         }
         else if (action === 'clock-level') {
-          state.clockLevel = el.dataset.level === 'all' ? 'all' : 'easy';
+          state.clockLevel = ['easy', 'five', 'all'].includes(el.dataset.level) ? el.dataset.level : 'easy';
           saveState();
           nextClock();
         }
