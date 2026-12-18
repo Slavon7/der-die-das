@@ -327,7 +327,7 @@ id,de,art,cat,cognate,rule,ru,uk,en,fr,ar,tn,ps,es,lek
 379,spät,phrase,tag,,Наречие. Gegenteil: früh.,поздно,пізно,late,tard,متأخرًا,معطّل / مخر,متأخر,tarde,5
 380,circa,phrase,tag,,ca. = примерно (circa 8 Uhr).,примерно / около,приблизно / близько,about / approximately,environ,حوالي,تقريبًا,تقريبًا,aproximadamente,5
 381,heute,phrase,tag,,Наречие времени.,сегодня,сьогодні,today,aujourd’hui,اليوم,اليوم,اليوم,hoy,5
-382,Wann?,phrase,tag,,Вопрос о времени. Ответ: am / im / um …,Когда?,Коли?,When?,Quand ?,متى؟,وقتاش؟,إمتى؟,¿Cuándo?,5
+382,Wann?,phrase,fragen,,Вопрос о времени. Ответ: am / im / um …,Когда?,Коли?,When?,Quand ?,متى؟,وقتاش؟,إمتى؟,¿Cuándo?,5
 383,am Montag,phrase,tag,,am + дни недели и части суток.,в понедельник,у понеділок,on Monday,lundi,يوم الإثنين,نهار الاثنين,يوم الاثنين,el lunes,5
 384,am Morgen,phrase,tag,,am + части суток (но: in der Nacht).,утром,вранці,in the morning,le matin,في الصباح,في الصباح,الصبح,por la mañana,5
 385,am Nachmittag,phrase,tag,,am + части суток.,после обеда / днём,по обіді / вдень,in the afternoon,l’après-midi,بعد الظهر,في العشية,بعد الظهر,por la tarde,5
@@ -349,6 +349,35 @@ id,de,art,cat,cognate,rule,ru,uk,en,fr,ar,tn,ps,es,lek
 401,Du kochst am Nachmittag.,phrase,tag,,Подлежащее (du) – глагол (kochst) – время.,Ты готовишь после обеда.,Ти готуєш по обіді.,You cook in the afternoon.,Tu cuisines l’après-midi.,أنت تطبخ بعد الظهر.,إنت تطيّب في العشية.,إنت بتطبخ بعد الظهر.,Cocinas por la tarde.,5
 402,Am Nachmittag kochst du.,phrase,tag,,"Время на 1-м месте → глагол на 2-м, подлежащее после.",После обеда ты готовишь.,По обіді ти готуєш.,In the afternoon you cook.,"L’après-midi, tu cuisines.",بعد الظهر تطبخ أنت.,في العشية تطيّب إنت.,بعد الظهر بتطبخ إنت.,Por la tarde cocinas tú.,5
 403,Ich esse eine Banane.,phrase,tag,,Объект в Akkusativ: die Banane → eine Banane.,Я ем банан.,Я їм банан.,I eat a banana.,Je mange une banane.,آكل موزة.,ناكل بنانة.,باكل موزة.,Como un plátano.,5
+404,wer,phrase,fragen,,W-слово (кто?) → W + глагол + подлежащее: Wer ist das?,кто,хто,who,qui,من,شكون,مين,quién,
+405,was,phrase,fragen,,W-слово (что?): Was machst du?,что,що,what,que / quoi,ماذا,شنوّة,شو,qué,
+406,wo,phrase,fragen,,W-слово (где?): Wo wohnst du?,где,де,where,où,أين,وين,وين,dónde,
+407,woher,phrase,fragen,,W-слово (откуда?): Woher kommst du?,откуда,звідки,where from,d’où,من أين,منين,من وين,de dónde,
+408,wohin,phrase,fragen,,W-слово (куда?): Wohin gehst du?,куда,куди,where to,où (direction),إلى أين,لوين,لوين,adónde,
+409,wie,phrase,fragen,,W-слово (как?): Wie heißt du?,как,як,how,comment,كيف,كيفاش,كيف,cómo,
+410,wie viel,phrase,fragen,,Сколько (неисчисляемое): Wie viel kostet das?,"сколько (денег, воды)","скільки (грошей, води)",how much,combien,كم (غير معدود),قدّاش,قديش,cuánto,
+411,wie viele,phrase,fragen,,"Сколько (штук, мн. ч.): Wie viele Zimmer hat die Wohnung?",сколько (штук),скільки (штук),how many,combien de,كم (معدود),قدّاش من,كم واحد,cuántos,
+412,wie alt,phrase,fragen,,Возраст: Wie alt bist du?,сколько лет,скільки років,how old,quel âge,كم العمر,قدّاش عمرك,قديش عمرك,qué edad,
+413,wie lange,phrase,fragen,,Как долго: Wie lange lernst du Deutsch?,как долго,як довго,how long,combien de temps,كم من الوقت,قدّاش من وقت,قديش وقت,cuánto tiempo,
+414,wie oft,phrase,fragen,,Как часто: Wie oft machst du Sport?,как часто,як часто,how often,combien de fois,كم مرة,قدّاش من مرّة,كل قديش,con qué frecuencia,
+415,um wie viel Uhr,phrase,fragen,,Во сколько (время): Um wie viel Uhr stehst du auf?,во сколько,о котрій,at what time,à quelle heure,في أي ساعة,على قدّاش,عأي ساعة,a qué hora,
+416,warum,phrase,fragen,,W-слово (почему?): Warum lernst du Deutsch?,почему,чому,why,pourquoi,لماذا,علاش,ليش,por qué,
+417,welcher / welche / welches,phrase,fragen,,"Какой из: der → welcher, die → welche, das → welches. Welches Zimmer ist das?",какой / какая / какое (из),який / яка / яке (з),which,quel / quelle,أيّ,أنا / أناهي,أيّا,cuál,
+418,was für ein,phrase,fragen,,Что за (какого типа): Was für eine Wohnung suchst du?,что за / какой (вид),що за / який (вид),what kind of,quel genre de,أيّ نوع من,شنوّة نوع,شو نوع,qué tipo de,
+419,wen,phrase,fragen,,Кого? (Akkusativ): Wen besuchst du?,кого,кого,whom,qui (COD),من (مفعول),شكون (مفعول),مين (مفعول),a quién,
+420,wem,phrase,fragen,,Кому? (Dativ): Wem gefällt die Wohnung?,кому,кому,to whom,à qui,لمن,لشكون,لمين,a quién (dativo),
+421,Wer ist das?,phrase,fragen,,W-вопрос: W-слово – глагол – остальное.,Кто это?,Хто це?,Who is that?,Qui est-ce ?,من هذا؟,شكون هذا؟,مين هاد؟,¿Quién es?,
+422,Was machst du am Abend?,phrase,fragen,,W-вопрос: глагол на 2-м месте (machst).,Что ты делаешь вечером?,Що ти робиш увечері?,What do you do in the evening?,Que fais-tu le soir ?,ماذا تفعل في المساء؟,شنوّة تعمل في العشية؟,شو بتعمل بالمسا؟,¿Qué haces por la tarde?,
+423,Wo wohnst du?,phrase,fragen,,W-вопрос: Wo + глагол + du.,Где ты живёшь?,Де ти живеш?,Where do you live?,Où habites-tu ?,أين تسكن؟,وين تسكن؟,وين ساكن؟,¿Dónde vives?,
+424,Woher kommst du?,phrase,fragen,,W-вопрос. Ответ: Ich komme aus …,Откуда ты?,Звідки ти?,Where are you from?,D’où viens-tu ?,من أين أنت؟,منين إنت؟,من وين إنت؟,¿De dónde eres?,
+425,Wie heißt du?,phrase,fragen,,W-вопрос. Вежливо: Wie heißen Sie?,Как тебя зовут?,Як тебе звати?,What is your name?,Comment t’appelles-tu ?,ما اسمك؟,شنوّة اسمك؟,شو اسمك؟,¿Cómo te llamas?,
+426,Wie alt bist du?,phrase,fragen,,W-вопрос. Ответ: Ich bin … Jahre alt.,Сколько тебе лет?,Скільки тобі років?,How old are you?,Quel âge as-tu ?,كم عمرك؟,قدّاش عمرك؟,قديش عمرك؟,¿Cuántos años tienes?,
+427,Um wie viel Uhr stehst du auf?,phrase,fragen,,"W-вопрос: глагол stehst на 2-м месте, auf в конце.",Во сколько ты встаёшь?,О котрій ти встаєш?,What time do you get up?,À quelle heure te lèves-tu ?,في أي ساعة تستيقظ؟,على قدّاش تقوم؟,عأي ساعة بتفيق؟,¿A qué hora te levantas?,
+428,Hast du Kinder?,phrase,fragen,,"Ja/Nein-вопрос: глагол на 1-м месте, без W-слова.",У тебя есть дети?,У тебе є діти?,Do you have children?,As-tu des enfants ?,هل لديك أطفال؟,عندك صغار؟,عندك ولاد؟,¿Tienes hijos?,
+429,Wohnst du in Berlin?,phrase,fragen,,Ja/Nein-вопрос: Du wohnst … → Wohnst du …?,Ты живёшь в Берлине?,Ти живеш у Берліні?,Do you live in Berlin?,Tu habites à Berlin ?,هل تسكن في برلين؟,تسكن في برلين؟,ساكن ببرلين؟,¿Vives en Berlín?,
+430,Sprichst du Deutsch?,phrase,fragen,,Ja/Nein-вопрос: глагол на 1-м месте.,Ты говоришь по-немецки?,Ти говориш німецькою?,Do you speak German?,Parles-tu allemand ?,هل تتكلم الألمانية؟,تحكي ألماني؟,بتحكي ألماني؟,¿Hablas alemán?,
+431,Ist die Wohnung groß?,phrase,fragen,,Ja/Nein-вопрос: Die Wohnung ist groß → Ist die Wohnung groß?,Квартира большая?,Квартира велика?,Is the flat big?,L’appartement est grand ?,هل الشقة كبيرة؟,الدار كبيرة؟,الشقة كبيرة؟,¿El piso es grande?,
+432,Hast du heute Zeit?,phrase,fragen,,Ja/Nein-вопрос: глагол – подлежащее – время – объект.,У тебя сегодня есть время?,У тебе сьогодні є час?,Do you have time today?,As-tu du temps aujourd’hui ?,هل لديك وقت اليوم؟,عندك وقت اليوم؟,عندك وقت اليوم؟,¿Tienes tiempo hoy?,
 206,Wohnung,die,wohnung,,die (f.) — суффикс -ung всегда женского рода.,квартира,квартира,flat / apartment,appartement,شقة,دار / أبارتمان,شقة / بيت,piso / apartamento,4
 207,Traumwohnung,die,wohnung,,die (f.) — от die Wohnung (-ung).,квартира мечты,квартира мрії,dream flat,appartement de rêve,شقة الأحلام,دار الأحلام,شقة الأحلام,piso de ensueño,4
 208,Haus,das,wohnung,,das (n.) — дом среднего рода (das Haus).,дом,будинок,house,maison,بيت / منزل,دار,بيت,casa,4
