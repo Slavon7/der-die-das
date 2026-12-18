@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="styles.css" />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
   <style>
+    /* 5 mode tabs: keep labels readable on narrow phones */
+    @media (max-width: 420px) { .mode-tab { font-size: 11px; padding-left: 1px; padding-right: 1px; letter-spacing: -0.01em; } }
     :root {
       --navy-bg: #172038;
       --navy-panel: #1F2B4B;
@@ -131,11 +133,12 @@
 
     <!-- NAVIGATION TABS (4 MODES: CARDS, BLITZ, QUEST, DICTIONARY - NO TRANSLATION QUIZ) -->
     <nav class="max-w-2xl w-full mx-auto px-3.5 sm:px-5 pb-3">
-      <div class="grid grid-cols-4 gap-1.5 bg-[#1F2B4B] p-1.5 rounded-2xl border-2 border-[#2F406E]">
+      <div class="grid grid-cols-5 gap-1.5 bg-[#1F2B4B] p-1.5 rounded-2xl border-2 border-[#2F406E]">
         <button data-action="set-mode" data-mode="cards" id="tab-cards" class="mode-tab py-2 px-1 rounded-xl text-xs font-black bg-[#FCF7EC] text-[#18223A] shadow cursor-pointer transition"><span class="block text-base leading-none">🎴</span><span class="block mt-1 truncate" data-i18n="tabCards">Карточки</span></button>
         <button data-action="set-mode" data-mode="blitz" id="tab-blitz" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition"><span class="block text-base leading-none">⚡</span><span class="block mt-1 truncate" data-i18n="tabBlitz">Блиц</span></button>
         <button data-action="set-mode" data-mode="quest" id="tab-quest" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition"><span class="block text-base leading-none">🧺</span><span class="block mt-1 truncate" data-i18n="tabQuest">Квест</span></button>
         <button data-action="set-mode" data-mode="dict" id="tab-dict" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition"><span class="block text-base leading-none">📖</span><span class="block mt-1 truncate" data-i18n="tabDict">Словарь</span></button>
+        <button data-action="set-mode" data-mode="clock" id="tab-clock" class="mode-tab py-2 px-1 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer transition"><span class="block text-base leading-none">🕐</span><span class="block mt-1 truncate" data-i18n="tabClock">Часы</span></button>
       </div>
     </nav>
   </div>
@@ -353,8 +356,8 @@
     <!-- 2. MODE: BLITZ (FAST DER / DIE / DAS)                        -->
     <!-- ============================================================ -->
     <section id="view-blitz" class="mode-view hidden flex-1 flex flex-col justify-between max-w-md w-full mx-auto">
+      <div class="lesson-bar flex gap-1.5 mb-2 overflow-x-auto no-scrollbar"></div>
       <div class="flex items-center justify-between gap-2 mb-2">
-      <div class="lesson-bar flex gap-1.5 mb-2.5 overflow-x-auto no-scrollbar"></div>
         <div id="blitzSubcats" class="flex gap-1.5 overflow-x-auto no-scrollbar flex-1"></div>
         <div class="px-3 py-1.5 rounded-2xl bg-[#1F2B4B] border-2 border-[#35487A] text-xs font-black text-amber-300 shrink-0" dir="ltr">
           🔥 <span id="blitzStreak">0</span>
@@ -434,6 +437,39 @@
     <!-- ============================================================ -->
     <!-- 4. MODE: DICTIONARY & CHEAT CODES                            -->
     <!-- ============================================================ -->
+    <!-- ============================================================ -->
+    <!-- 5. MODE: CLOCK (Wie spät ist es?)                            -->
+    <!-- ============================================================ -->
+    <section id="view-clock" class="mode-view hidden flex-1 flex flex-col justify-between max-w-md w-full mx-auto">
+      <div class="flex items-center justify-between gap-2 mb-2" dir="ltr">
+        <div class="flex gap-1.5">
+          <button data-action="clock-level" data-level="easy" class="clock-lvl px-3 py-1.5 rounded-xl text-xs font-black shrink-0 cursor-pointer">:00 :15 :30 :45</button>
+          <button data-action="clock-level" data-level="all" class="clock-lvl px-3 py-1.5 rounded-xl text-xs font-black shrink-0 cursor-pointer">:01 … :59</button>
+        </div>
+        <div class="px-3 py-1.5 rounded-2xl bg-[#1F2B4B] border-2 border-[#35487A] text-xs font-black text-amber-300 shrink-0">
+          🔥 <span id="clockStreak">0</span>
+        </div>
+      </div>
+
+      <div class="min-h-[54px] flex items-center justify-center mb-2">
+        <div id="clockFeedback" class="hidden w-full bg-[#FCF7EC] text-[#18223A] border-[3px] border-[#10B981] rounded-2xl px-3.5 py-2 text-xs font-bold text-center leading-snug shadow-md animate-pop" dir="ltr"></div>
+      </div>
+
+      <div id="clockBox" class="relative sketch-card border-[#F59E0B] p-5 sm:p-6 flex flex-col items-center justify-center text-center my-auto transition-colors" dir="ltr">
+        <button id="clockSpeakBtn" data-action="speak-clock" class="hidden sketch-btn absolute top-4 right-4 w-9 h-9 rounded-2xl bg-[#EFE6D2] hover:bg-[#E5D8BD] border-2 border-[#D5C6A9] text-[#18223A] flex items-center justify-center text-sm cursor-pointer">🔊</button>
+        <div class="text-sm font-black text-slate-500 mb-1">Wie spät ist es?</div>
+        <svg id="clockFace" viewBox="0 0 200 200" width="180" height="180" aria-hidden="true"></svg>
+        <div id="clockDigital" class="text-3xl font-black tracking-wider text-[#18223A] mt-1">12:00</div>
+      </div>
+
+      <div class="mt-4 pb-2 space-y-2.5">
+        <div id="clockOptions" class="grid grid-cols-1 gap-2" dir="ltr"></div>
+        <button id="clockNextBtn" data-action="next-clock" class="hidden sketch-btn w-full py-3.5 rounded-2xl bg-[#FCF7EC] hover:bg-[#F3EAD8] border-2 border-[#CBBBA0] text-[#18223A] font-black text-sm cursor-pointer">
+          <span data-i18n="nextBtn">Дальше</span> →
+        </button>
+      </div>
+    </section>
+
     <section id="view-dict" class="mode-view hidden flex-1 flex flex-col">
       <!-- Collapsible Cheat Codes -->
       <div class="bg-[#1F2B4B] border-2 border-[#35487A] rounded-2xl p-3.5 mb-3">
@@ -525,7 +561,7 @@
 
       const UI_TEXT = {
         ru: {
-          tabCards: 'Карточки', tabBlitz: 'Блиц', tabQuest: 'Квест', tabDict: 'Словарь',
+          tabCards: 'Карточки', tabBlitz: 'Блиц', tabQuest: 'Квест', tabDict: 'Словарь', tabClock: 'Часы',
           langLabel: 'Язык перевода', catsLabel: 'Категории', availLabel: 'Доступно',
           countLabel: 'Количество слов', allShort: 'Все', dirLabel: 'Направление',
           playBtn: 'Играть', exitBtn: 'Выйти', dontKnowBadge: 'НЕ ЗНАЛ', knowBadge: 'ЗНАЛ',
@@ -549,7 +585,7 @@
           }
         },
         uk: {
-          tabCards: 'Картки', tabBlitz: 'Бліц', tabQuest: 'Квест', tabDict: 'Словник',
+          tabCards: 'Картки', tabBlitz: 'Бліц', tabQuest: 'Квест', tabDict: 'Словник', tabClock: 'Годинник',
           langLabel: 'Мова перекладу', catsLabel: 'Категорії', availLabel: 'Доступно',
           countLabel: 'Кількість слів', allShort: 'Всі', dirLabel: 'Напрямок',
           playBtn: 'Грати', exitBtn: 'Вийти', dontKnowBadge: 'НЕ ЗНАВ', knowBadge: 'ЗНАВ',
@@ -573,7 +609,7 @@
           }
         },
         en: {
-          tabCards: 'Cards', tabBlitz: 'Blitz', tabQuest: 'Quest', tabDict: 'Dictionary',
+          tabCards: 'Cards', tabBlitz: 'Blitz', tabQuest: 'Quest', tabDict: 'Dictionary', tabClock: 'Clock',
           langLabel: 'Translation language', catsLabel: 'Categories', availLabel: 'Available',
           countLabel: 'Number of words', allShort: 'All', dirLabel: 'Direction',
           playBtn: 'Play', exitBtn: 'Exit', dontKnowBadge: 'AGAIN', knowBadge: 'KNEW IT',
@@ -597,7 +633,7 @@
           }
         },
         fr: {
-          tabCards: 'Cartes', tabBlitz: 'Blitz', tabQuest: 'Quête', tabDict: 'Dico',
+          tabCards: 'Cartes', tabBlitz: 'Blitz', tabQuest: 'Quête', tabDict: 'Dico', tabClock: 'Heure',
           langLabel: 'Langue de traduction', catsLabel: 'Catégories', availLabel: 'Disponibles',
           countLabel: 'Nombre de mots', allShort: 'Tout', dirLabel: 'Direction',
           playBtn: 'Jouer', exitBtn: 'Quitter', dontKnowBadge: 'À REVOIR', knowBadge: 'CONNU',
@@ -621,7 +657,7 @@
           }
         },
         es: {
-          tabCards: 'Tarjetas', tabBlitz: 'Blitz', tabQuest: 'Misión', tabDict: 'Palabras',
+          tabCards: 'Tarjetas', tabBlitz: 'Blitz', tabQuest: 'Misión', tabDict: 'Palabras', tabClock: 'Hora',
           langLabel: 'Idioma de traducción', catsLabel: 'Categorías', availLabel: 'Disponibles',
           countLabel: 'Número de palabras', allShort: 'Todo', dirLabel: 'Dirección',
           playBtn: 'Jugar', exitBtn: 'Salir', dontKnowBadge: 'NO LO SABÍA', knowBadge: 'LO SABÍA',
@@ -645,7 +681,7 @@
           }
         },
         ar: {
-          tabCards: 'بطاقات', tabBlitz: 'سريع', tabQuest: 'مهمة', tabDict: 'قاموس',
+          tabCards: 'بطاقات', tabBlitz: 'سريع', tabQuest: 'مهمة', tabDict: 'قاموس', tabClock: 'الساعة',
           langLabel: 'لغة الترجمة', catsLabel: 'الفئات', availLabel: 'المتاح',
           countLabel: 'عدد الكلمات', allShort: 'الكل', dirLabel: 'الاتجاه',
           playBtn: 'ابدأ اللعب', exitBtn: 'خروج', dontKnowBadge: 'لا أعرف', knowBadge: 'أعرفها',
@@ -669,7 +705,7 @@
           }
         },
         tn: {
-          tabCards: 'كارطات', tabBlitz: 'بليتز', tabQuest: 'مهمّة', tabDict: 'قاموس',
+          tabCards: 'كارطات', tabBlitz: 'بليتز', tabQuest: 'مهمّة', tabDict: 'قاموس', tabClock: 'الوقت',
           langLabel: 'لغة الترجمة (تونسي)', catsLabel: 'المواضيع', availLabel: 'موجودين',
           countLabel: 'قدّاش من كلمة', allShort: 'الكل', dirLabel: 'الاتجاه',
           playBtn: 'إلعب', exitBtn: 'أخرج', dontKnowBadge: 'ما عرفتش', knowBadge: 'عرفتها',
@@ -693,7 +729,7 @@
           }
         },
         ps: {
-          tabCards: 'بطاقات', tabBlitz: 'سريع', tabQuest: 'مهمة', tabDict: 'قاموس',
+          tabCards: 'بطاقات', tabBlitz: 'سريع', tabQuest: 'مهمة', tabDict: 'قاموس', tabClock: 'الساعة',
           langLabel: 'لغة الترجمة (فلسطيني)', catsLabel: 'الأقسام', availLabel: 'المتوفر',
           countLabel: 'عدد الكلمات', allShort: 'الكل', dirLabel: 'الاتجاه',
           playBtn: 'ابدأ', exitBtn: 'اطلع', dontKnowBadge: 'ما عرفت', knowBadge: 'عرفتها',
@@ -1357,6 +1393,7 @@
       let state = {
         lang: 'ru',
         lesson: 'all',
+        clockLevel: 'easy',
         weights: {}
       };
 
@@ -1366,6 +1403,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed.lang && UI_TEXT[parsed.lang]) state.lang = parsed.lang;
+            if (parsed.clockLevel === 'all') state.clockLevel = 'all';
             if (Number.isInteger(parsed.lesson)) state.lesson = parsed.lesson;
             if (parsed.weights && typeof parsed.weights === 'object') state.weights = parsed.weights;
           }
@@ -2056,6 +2094,137 @@
         }
       }
 
+      // === MODE 5: CLOCK (Wie spät ist es?) ===
+      const NUM_DE = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn',
+        'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn', 'zwanzig'];
+      const TENS_DE = { 2: 'zwanzig', 3: 'dreißig', 4: 'vierzig', 5: 'fünfzig' };
+
+      function numDe(n) {
+        if (n <= 20) return NUM_DE[n];
+        const unit = n % 10;
+        const tens = TENS_DE[Math.floor(n / 10)];
+        return unit ? (unit === 1 ? 'ein' : NUM_DE[unit]) + 'und' + tens : tens;
+      }
+
+      // Hour on a 12-hour clock: 0 and 12 -> zwölf
+      function hour12(h) {
+        const x = ((h % 12) + 12) % 12;
+        return NUM_DE[x === 0 ? 12 : x];
+      }
+
+      // Everyday German: Viertel nach, halb, Viertel vor, fünf vor halb ...
+      function clockInformal(h, m) {
+        const cur = hour12(h);
+        const next = hour12(h + 1);
+        const min = x => (x === 1 ? 'eine Minute' : numDe(x));
+        if (m === 0) return (cur === 'eins' ? 'ein' : cur) + ' Uhr';
+        if (m === 15) return 'Viertel nach ' + cur;
+        if (m === 30) return 'halb ' + next;
+        if (m === 45) return 'Viertel vor ' + next;
+        if (m <= 20) return min(m) + ' nach ' + cur;
+        if (m < 30) return min(30 - m) + ' vor halb ' + next;
+        if (m < 40) return min(m - 30) + ' nach halb ' + next;
+        return min(60 - m) + ' vor ' + next;
+      }
+
+      // Official (radio, train station): vierzehn Uhr fünfundvierzig
+      function clockOfficial(h, m) {
+        return (h === 1 ? 'ein' : numDe(h)) + ' Uhr' + (m ? ' ' + numDe(m) : '');
+      }
+
+      let clockTime = null;
+      let clockAnswered = false;
+      let clockStreakCount = 0;
+
+      function drawClockFace() {
+        const svg = document.getElementById('clockFace');
+        if (svg.dataset.ready) return;
+        let marks = '';
+        for (let i = 0; i < 60; i++) {
+          const a = i * 6 * Math.PI / 180;
+          const big = i % 5 === 0;
+          const r1 = big ? 78 : 83;
+          marks += `<line x1="${100 + r1 * Math.sin(a)}" y1="${100 - r1 * Math.cos(a)}" x2="${100 + 88 * Math.sin(a)}" y2="${100 - 88 * Math.cos(a)}" stroke="#18223A" stroke-width="${big ? 3 : 1}" stroke-linecap="round"/>`;
+        }
+        let nums = '';
+        for (let n = 1; n <= 12; n++) {
+          const a = n * 30 * Math.PI / 180;
+          nums += `<text x="${100 + 64 * Math.sin(a)}" y="${100 - 64 * Math.cos(a)}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="800" fill="#18223A">${n}</text>`;
+        }
+        svg.innerHTML = `<circle cx="100" cy="100" r="94" fill="#FFFBF2" stroke="#18223A" stroke-width="5"/>${marks}${nums}
+          <line id="clockHour" x1="100" y1="100" x2="100" y2="55" stroke="#3B82F6" stroke-width="8" stroke-linecap="round"/>
+          <line id="clockMin" x1="100" y1="100" x2="100" y2="24" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="100" cy="100" r="6" fill="#18223A"/>`;
+        svg.dataset.ready = '1';
+      }
+
+      function setClockLevelUI() {
+        document.querySelectorAll('.clock-lvl').forEach(b => {
+          const on = b.dataset.level === state.clockLevel;
+          b.className = 'clock-lvl px-3 py-1.5 rounded-xl text-xs font-black shrink-0 cursor-pointer ' +
+            (on ? 'bg-amber-400 text-[#18223A]' : 'bg-[#1F2B4B] border border-[#35487A] text-slate-300');
+        });
+      }
+
+      function nextClock() {
+        drawClockFace();
+        setClockLevelUI();
+        clockAnswered = false;
+        const h = Math.floor(Math.random() * 24);
+        const m = state.clockLevel === 'easy'
+          ? [0, 15, 30, 45][Math.floor(Math.random() * 4)]
+          : Math.floor(Math.random() * 60);
+        clockTime = { h, m };
+
+        document.getElementById('clockHour').setAttribute('transform', `rotate(${((h % 12) + m / 60) * 30} 100 100)`);
+        document.getElementById('clockMin').setAttribute('transform', `rotate(${m * 6} 100 100)`);
+        document.getElementById('clockDigital').textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+
+        // Wrong answers: typical traps (halb + wrong hour, nach/vor mixed up)
+        const correct = clockInformal(h, m);
+        const traps = [
+          clockInformal(h - 1, m), clockInformal(h + 1, m),
+          clockInformal(h, (60 - m) % 60), clockInformal(h, (m + 30) % 60),
+          clockInformal(h, (m + 15) % 60), clockInformal(h, (m + 45) % 60)
+        ];
+        const wrong = [...new Set(shuffleArray(traps))].filter(x => x !== correct).slice(0, 3);
+        const options = shuffleArray([correct, ...wrong]);
+
+        document.getElementById('clockOptions').innerHTML = options.map(o => `
+          <button data-action="answer-clock" data-val="${esc(o)}" class="clock-opt sketch-btn w-full py-3 px-3 rounded-2xl bg-[#FCF7EC] hover:bg-[#F3EAD8] border-2 border-[#CBBBA0] text-[#18223A] font-black text-base cursor-pointer">${esc(o)}</button>
+        `).join('');
+
+        document.getElementById('clockBox').className = 'relative sketch-card border-[#F59E0B] p-5 sm:p-6 flex flex-col items-center justify-center text-center my-auto transition-colors animate-pop';
+        document.getElementById('clockFeedback').classList.add('hidden');
+        document.getElementById('clockNextBtn').classList.add('hidden');
+        document.getElementById('clockSpeakBtn').classList.add('hidden');
+      }
+
+      function answerClock(val) {
+        if (clockAnswered || !clockTime) return;
+        clockAnswered = true;
+        const correct = clockInformal(clockTime.h, clockTime.m);
+        const ok = val === correct;
+        clockStreakCount = ok ? clockStreakCount + 1 : 0;
+        document.getElementById('clockStreak').textContent = clockStreakCount;
+
+        document.querySelectorAll('.clock-opt').forEach(b => {
+          const isRight = b.dataset.val === correct;
+          if (isRight) b.className = 'clock-opt sketch-btn w-full py-3 px-3 rounded-2xl bg-[#10B981] border-2 border-[#6EE7B7] text-white font-black text-base';
+          else if (b.dataset.val === val) b.className = 'clock-opt sketch-btn w-full py-3 px-3 rounded-2xl bg-[#EF4444] border-2 border-[#FCA5A5] text-white font-black text-base';
+          else b.classList.add('opacity-50');
+        });
+
+        const color = ok ? 'border-[#10B981]' : 'border-[#EF4444]';
+        document.getElementById('clockBox').className = `relative sketch-card ${color} p-5 sm:p-6 flex flex-col items-center justify-center text-center my-auto transition-colors`;
+        const fb = document.getElementById('clockFeedback');
+        fb.className = `w-full bg-[#FCF7EC] text-[#18223A] border-[3px] ${color} rounded-2xl px-3.5 py-2 text-xs font-bold text-center leading-snug shadow-md animate-pop`;
+        fb.innerHTML = `${ok ? '✅' : '❌'} <b>Es ist ${esc(correct)}.</b><br><span class="text-slate-500">offiziell: Es ist ${esc(clockOfficial(clockTime.h, clockTime.m))}.</span>`;
+        document.getElementById('clockNextBtn').classList.remove('hidden');
+        document.getElementById('clockSpeakBtn').classList.remove('hidden');
+        speak('Es ist ' + correct + '.');
+      }
+
       // === 11. MODE 4: DICTIONARY ===
       let dictArt = 'all';
 
@@ -2155,6 +2324,7 @@
           if (mode === 'blitz') nextBlitz();
           if (mode === 'quest') startQuest();
           if (mode === 'dict') renderDict();
+          if (mode === 'clock') nextClock();
         }
         else if (action === 'toggle-card-cat') {
           const cat = el.dataset.cat;
@@ -2197,6 +2367,20 @@
         }
         else if (action === 'rate-card') {
           rateCard(el.dataset.known === '1');
+        }
+        else if (action === 'answer-clock') {
+          answerClock(el.dataset.val);
+        }
+        else if (action === 'next-clock') {
+          nextClock();
+        }
+        else if (action === 'speak-clock' && clockTime && clockAnswered) {
+          speak('Es ist ' + clockInformal(clockTime.h, clockTime.m) + '.');
+        }
+        else if (action === 'clock-level') {
+          state.clockLevel = el.dataset.level === 'all' ? 'all' : 'easy';
+          saveState();
+          nextClock();
         }
         else if (action === 'set-lesson') {
           setLesson(el.dataset.lesson);
